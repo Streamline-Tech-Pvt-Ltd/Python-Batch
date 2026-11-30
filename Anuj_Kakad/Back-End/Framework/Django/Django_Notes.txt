@@ -456,3 +456,269 @@ Django Notes & Interview Questions:-
                 runserver → Starts development server
 
     -_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-
+
+    Internship Day 41(17/11/26):-
+
+        Django Notes: Day 2 - URL Routing, include() and Basic Views:-
+
+            1. Introduction to URL Routing:-
+
+                URL routing means connecting a URL (the address typed in the browser) to a Python function (called a view) that handles the request. Django checks the URL, finds the matching pattern, and runs the matching view.
+
+                Flow of a request:
+                    Browser URL -> Project urls.py -> App urls.py -> View function -> HttpResponse -> Browser
+
+                1. Project-level urls.py:-
+
+                    This file is created automatically inside the project folder (task/urls.py). It is the main entry point for all URLs. It stores the list called urlpatterns.
+
+                    Syntax:
+                        urlpatterns = [
+                            path('route/', view_or_include),
+                        ]
+
+                    Here:
+                        * urlpatterns is a list of URL patterns. Django must find this exact name.
+                        * path() creates one URL pattern.
+                        * The first argument is the route, the second is the view or include().
+
+                2. Application-level urls.py:-
+
+                    This file is NOT created automatically. We create it manually inside the app folder (task_app/urls.py). It keeps the URLs of one app separate and organized.
+
+            2. Project Setup Commands:-
+
+                1. Create the project:-
+
+                    Run in terminal, in the folder where you want the project:
+                        django-admin startproject task
+
+                2. Create the application:-
+
+                    Run in terminal, inside the project directory (where manage.py is present):
+                        python manage.py startapp task_app
+
+                3. Register the app:-
+
+                    File: task/settings.py
+
+                        INSTALLED_APPS = [
+                            'django.contrib.admin',
+                            'django.contrib.auth',
+                            'django.contrib.contenttypes',
+                            'django.contrib.sessions',
+                            'django.contrib.messages',
+                            'django.contrib.staticfiles',
+                            'task_app',
+                        ]
+
+                    Here:
+                        * Adding 'task_app' tells Django that this app is part of the project.
+
+                4. Run the server:-
+
+                    Run in terminal, inside the project directory:
+                        python manage.py runserver
+
+            3. Creating a View:-
+
+                A view is a Python function that receives a request and returns a response. It is written in the app's views.py file.
+
+                Syntax:
+                    def view_name(request):
+                        return HttpResponse("text")
+
+                Example:
+
+                    File: task_app/views.py
+
+                        from django.http import HttpResponse
+                        from django.shortcuts import render
+
+                        # Create your views here.
+
+                        def display_message(request):
+                            message = "Hello, welcome at streamline tech"
+                            return HttpResponse(message)
+
+                Here:
+                    * display_message is the view function.
+                    * request is the object that carries all information about the browser request. Every view must accept it as the first parameter.
+                    * HttpResponse is a class from django.http. It sends plain text or HTML back to the browser.
+                    * A view must always return a response object.
+                    * render is imported but not used here. It is used later to show HTML templates.
+
+            4. Creating the Application URLs:-
+
+                Example:
+
+                    File: task_app/urls.py (create this file manually)
+
+                        from django.urls import path
+                        from . import views
+
+                        urlpatterns = [
+                            path('display_message/', views.display_message),
+                        ]
+
+                Here:
+                    * from . import views imports views.py from the same app folder. The dot (.) means "current folder".
+                    * 'display_message/' is the route (URL part).
+                    * views.display_message is the view function. We write it without brackets because we only pass the function, we do not call it.
+                    * A name argument is optional. We can add name='display_message' later to refer to the URL by name.
+
+            5. Connecting App URLs to the Project using include():-
+
+                The project urls.py does not contain every URL. It sends requests that start with a given prefix to the app's urls.py using include().
+
+                Syntax:
+                    path('prefix/', include('app_name.urls'))
+
+                Example:
+
+                    File: task/urls.py
+
+                        from django.contrib import admin
+                        from django.urls import path, include
+
+                        urlpatterns = [
+                            path('admin/', admin.site.urls),
+                            path('task_app/', include('task_app.urls')),
+                        ]
+
+                Here:
+                    * include() is imported from django.urls.
+                    * 'task_app/' is the prefix. Django removes this part and passes the remaining URL to task_app/urls.py.
+                    * 'task_app.urls' is the Python path of the app's urls.py file, written as a string.
+                    * admin/ is the built-in Django admin site URL.
+
+                How the final URL is formed:
+                    Project prefix  : task_app/
+                    App route       : display_message/
+                    Final URL       : http://127.0.0.1:8000/task_app/display_message/
+
+                Output:
+                    Open the above URL in the browser. The browser shows:
+                        Hello, welcome at streamline tech
+
+            6. Difference Between Concepts:-
+
+                1. Project urls.py vs App urls.py:-
+
+                    | Point | Project urls.py | App urls.py |
+                    |-------|-----------------|-------------|
+                    | Location | task/urls.py | task_app/urls.py |
+                    | Created | Automatically | Manually |
+                    | Purpose | Main URL entry point | URLs of one app |
+                    | Contains | admin and include() | path() linked to app views |
+
+                2. path() vs include():-
+
+                    | Point | path() | include() |
+                    |-------|--------|-----------|
+                    | Purpose | Creates a URL pattern | Passes remaining URL to another urls.py |
+                    | Second argument | A view function | A urls module (string) |
+                    | Used for | Final URL to a view | Splitting URLs between apps |
+
+            7. Practical Examples:-
+
+                Adding one more view and URL in the same app.
+
+                File: task_app/views.py
+
+                    def about(request):
+                        return HttpResponse("This is the about page")
+
+                File: task_app/urls.py
+
+                    urlpatterns = [
+                        path('display_message/', views.display_message),
+                        path('about/', views.about),
+                    ]
+
+                Output:
+                    URL http://127.0.0.1:8000/task_app/about/ shows:
+                        This is the about page
+
+            8. Common Errors:-
+
+                | Error | Reason |
+                |-------|--------|
+                | 404 Page Not Found | Wrong URL, or missing prefix such as task_app/ |
+                | ModuleNotFoundError: task_app.urls | urls.py not created inside the app |
+                | NameError: name 'include' is not defined | include not imported in project urls.py |
+                | ValueError: view didn't return an HttpResponse | View has no return statement |
+
+            9. Important Points for Day 2:-
+
+                1. A view is a Python function that takes request and returns a response.
+                2. HttpResponse is imported from django.http.
+                3. The project urls.py is created automatically, the app urls.py must be created manually.
+                4. urlpatterns is the required list name for URL patterns.
+                5. path(route, view, name=None) is the syntax of path().
+                6. include() is imported from django.urls and links app URLs to the project.
+                7. Final URL = project prefix + app route.
+                8. Always add the app to INSTALLED_APPS.
+                9. Commands: django-admin startproject, python manage.py startapp, python manage.py runserver.
+                10. Do not put brackets after the view name in path(), write views.display_message and not views.display_message().
+
+            10. Quick Revision:-
+
+                | Concept | Key Point |
+                |---------|-----------|
+                | URL Routing | Connects a URL with a view |
+                | View | Function that handles a request and returns a response |
+                | request | Object holding browser request details |
+                | HttpResponse | Sends text or HTML back to the browser |
+                | urlpatterns | List of URL patterns in urls.py |
+                | path() | Creates one URL pattern |
+                | include() | Passes remaining URL to the app's urls.py |
+                | startapp | Creates a new Django application |
+                | INSTALLED_APPS | List in settings.py where apps are registered |
+                | runserver | Starts the Django development server |
+
+        Interview Questions On Django Day 2:-
+
+            1. What is a view in Django?
+                A view is a Python function (or class) that receives a request and returns a response. Example:
+                    def home(request):
+                        return HttpResponse("Hello")
+
+            2. What is URL routing in Django?
+                It is the process of matching the URL typed in the browser with the correct view function using urlpatterns.
+
+            3. What is the use of urls.py?
+                It stores the list urlpatterns, which maps URLs to views.
+
+            4. Why do we use include() in Django?
+                include() lets each app keep its own urls.py. The project urls.py only sends requests with a given prefix to the app. This keeps the project clean and organized.
+
+            5. What is the difference between project urls.py and app urls.py?
+                The project urls.py is created automatically and is the main entry point. The app urls.py is created manually and holds the URLs of that app only.
+
+            6. What is HttpResponse?
+                It is a class in django.http used to return content (text or HTML) from a view to the browser.
+
+            7. Why does a view need the request parameter?
+                Django passes the request object (method, data, user, etc.) to every view automatically, so the view must accept it.
+
+            8. How is the final URL formed when include() is used?
+                Project prefix is joined with the app route. For task_app/ and display_message/ the URL is /task_app/display_message/.
+
+            9. Why do we write views.display_message and not views.display_message()?
+                With brackets the function would be called immediately. Without brackets, we pass the function so Django can call it when the URL is requested.
+
+            10. Why do we add the app name in INSTALLED_APPS?
+                So Django recognizes the app and can use its models, templates, and other components.
+
+            ⭐ Quick Revision
+
+                View = function that takes request and returns response.
+                urlpatterns = list of path() entries in urls.py.
+                path('route/', view) = URL to view mapping.
+                include('app.urls') = connects app URLs to the project.
+                Final URL = project prefix + app route.
+                HttpResponse = returns plain text or HTML.
+                App urls.py is created manually, register the app in INSTALLED_APPS.
+
+    -_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-
