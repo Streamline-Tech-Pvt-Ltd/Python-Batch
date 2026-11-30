@@ -3668,3 +3668,1120 @@ Django Notes & Interview Questions:-
                 null → Database level, blank → Form level
 
     -_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-
+
+    Internship Day 49(29/11/26):-
+
+        Django Notes: Day 9 - Static Files in Django:-
+
+            1. Introduction to Static Files:-
+
+                * Definition: Static files are the files that do not change while the website is running. Django sends them to the browser as they are.
+                * Examples of static files: CSS files, JavaScript files, images, fonts and icons.
+                * CSS gives design to the page, JavaScript gives behaviour to the page and images give pictures to the page.
+                * Static files are different from templates. A template is changed by Django using data from the view. A static file is sent without any change.
+                * Django uses the app django.contrib.staticfiles to manage static files.
+
+                1. Why Do We Use Static Files? :-
+
+                    * To keep CSS, JavaScript and images in separate files instead of writing them inside the HTML file.
+                    * To use the same CSS or JavaScript file in many templates.
+                    * To keep the project organized and easy to maintain.
+                    * To change the design in one file and see the change on all pages.
+
+                2. Types of Static Files:-
+
+                    | Type        | File Extension       | Purpose                       |
+                    |-------------|----------------------|-------------------------------|
+                    | CSS         | .css                 | Design and style of the page  |
+                    | JavaScript  | .js                  | Behaviour of the page         |
+                    | Images      | .png, .jpg, .svg     | Pictures on the page          |
+                    | Fonts       | .ttf, .woff          | Text styles                   |
+
+            2. Static Files Settings:-
+
+                Static files are controlled by the settings in settings.py.
+
+                File: project_name/settings.py
+
+                    INSTALLED_APPS = [
+                        'django.contrib.admin',
+                        'django.contrib.auth',
+                        'django.contrib.contenttypes',
+                        'django.contrib.sessions',
+                        'django.contrib.messages',
+                        'django.contrib.staticfiles',
+                        'app_name',
+                    ]
+
+                    STATIC_URL = 'static/'
+
+                    STATICFILES_DIRS = [
+                        BASE_DIR / 'static',
+                    ]
+
+                Here:
+                    * 'django.contrib.staticfiles' must be present in INSTALLED_APPS. It is added by default.
+                    * STATIC_URL is the URL prefix used for static files. With 'static/', a file is opened at http://127.0.0.1:8000/static/...
+                    * STATIC_URL is already present in settings.py by default.
+                    * STATICFILES_DIRS is a list of extra folders where Django searches for static files. It is needed when we create one static folder for the whole project.
+                    * BASE_DIR is the main project folder (where manage.py is present). BASE_DIR / 'static' means the static folder next to manage.py.
+
+            3. Static Folder Structure:-
+
+                We can keep static files in two ways.
+
+                1. Project-Level static Folder:-
+
+                    One static folder is created next to manage.py. It is used by all applications. STATICFILES_DIRS is required in settings.py.
+
+                    Folder structure:
+
+                        project_name/
+                        |
+                        |-- manage.py
+                        |
+                        |-- static/
+                        |   |-- css/
+                        |   |   |-- main.css
+                        |   |-- js/
+                        |   |   |-- demo.js
+                        |   |-- images/
+                        |       |-- image.png
+                        |
+                        |-- project_name/
+                        |   |-- __init__.py
+                        |   |-- settings.py
+                        |   |-- urls.py
+                        |   |-- asgi.py
+                        |   |-- wsgi.py
+                        |
+                        |-- app_name/
+                            |-- __init__.py
+                            |-- admin.py
+                            |-- apps.py
+                            |-- models.py
+                            |-- tests.py
+                            |-- urls.py
+                            |-- views.py
+                            |-- templates/
+                                |-- demo.html
+
+                2. Application-Level static Folder:-
+
+                    A static folder is created inside the application folder. Django finds it automatically because the app is in INSTALLED_APPS. STATICFILES_DIRS is not required.
+
+                    Folder structure:
+
+                        app_name/
+                        |-- static/
+                        |   |-- css/
+                        |   |   |-- main.css
+                        |   |-- js/
+                        |   |   |-- demo.js
+                        |   |-- images/
+                        |       |-- image.png
+                        |-- templates/
+                        |   |-- demo.html
+                        |-- views.py
+                        |-- urls.py
+
+                Note:
+                    * The folder name must be exactly static (small letters). It is NOT created automatically. We create it manually.
+                    * We create separate folders css, js and images inside it to keep the files organized.
+                    * The same template code works for both ways.
+
+            4. Steps to Use Static Files:-
+
+                Step 1: Check that 'django.contrib.staticfiles' is in INSTALLED_APPS and STATIC_URL is present.
+
+                Step 2: Create the static folder and add the folders css, js and images inside it.
+
+                Step 3: Add STATICFILES_DIRS in settings.py (only for the project-level static folder).
+
+                Step 4: Copy the CSS, JavaScript and image files into their folders.
+
+                Step 5: Create the template and write {% load static %} at the top.
+
+                Step 6: Use the {% static 'path' %} tag for every static file.
+
+                Step 7: Write the view and add the URL pattern.
+
+                Step 8: Run the server and open the URL.
+
+                Summary of the Steps:
+
+                    | Step   | Work to Do                              | File / Location                     |
+                    |--------|-----------------------------------------|-------------------------------------|
+                    | Step 1 | Check staticfiles app and STATIC_URL    | settings.py                         |
+                    | Step 2 | Create static folder with css, js, images | next to manage.py or inside app   |
+                    | Step 3 | Add STATICFILES_DIRS                    | settings.py                         |
+                    | Step 4 | Add the static files                    | static/css, static/js, static/images|
+                    | Step 5 | Write {% load static %}                 | demo.html                           |
+                    | Step 6 | Use {% static 'path' %}                 | demo.html                           |
+                    | Step 7 | Write view and URL pattern              | views.py, urls.py                   |
+                    | Step 8 | Run server and open the URL             | Terminal and Browser                |
+
+            5. Using Static Files in a Template:-
+
+                1. The Static Template Tags:-
+
+                    {% load static %}:
+                        * It loads the static tag library into the template.
+                        * It must be written before the first use of {% static %}.
+                        * It is written once at the top of every template that uses static files.
+
+                    {% static 'path' %}:
+                        * It creates the correct URL of a static file.
+                        * The path is written from inside the static folder.
+
+                    Syntax:
+                        {% static 'folder/filename' %}
+
+                    Example:
+                        {% static 'css/main.css' %}
+
+                    The tag changes into the following URL:
+                        /static/css/main.css
+
+                    Here:
+                        * static/ comes from STATIC_URL in settings.py.
+                        * css/main.css is the path of the file inside the static folder.
+                        * We do not write the word static again inside the tag because the static folder itself is the starting point.
+
+                2. The View:-
+
+                    File: views.py
+
+                        from django.shortcuts import render
+
+                        # Create your views here.
+
+                        def static_function(request):
+                            return render(request, 'demo.html')
+
+                    Here:
+                        * static_function is the view function.
+                        * render() shows the template demo.html. No data is sent, so the third argument is not written.
+
+                3. The URL Pattern:-
+
+                    The URL pattern is not shown in the class code, so it is added here.
+
+                    File: urls.py (application folder)
+
+                        from django.urls import path
+                        from . import views
+
+                        urlpatterns = [
+                            path('static_demo/', views.static_function, name='static_demo'),
+                        ]
+
+                    Note:
+                        The application urls.py must be connected to the project urls.py using include(), as learned in Day 2.
+
+                4. The Template:-
+
+                    File: templates/demo.html
+
+                        {% load static %}
+                        <!doctype html>
+                        <html lang="en">
+                          <head>
+                            <meta charset="UTF-8" />
+                            <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+                            <title>Document</title>
+                            <link rel="stylesheet" href="{% static 'css/main.css' %}">
+                          </head>
+                          <body>
+                            <h1>welcome at streamline tech</h1>
+                            <img src="{% static 'images/image.png' %}" alt="demo image">
+
+                            <div class="container">
+                              <h2>sanket jadhav</h2>
+                            </div>
+
+                            <script src="{% static 'js/demo.js' %}"></script>
+                            <button onclick="click_function()">click me</button>
+                          </body>
+                        </html>
+
+                    Here:
+                        * {% load static %} is written at the top of the file.
+                        * <link rel="stylesheet" href="{% static 'css/main.css' %}"> connects the CSS file to the page.
+                        * <img src="{% static 'images/image.png' %}"> shows the image from the images folder.
+                        * <script src="{% static 'js/demo.js' %}"></script> connects the JavaScript file. It is written at the end of the body, so the HTML is loaded first.
+                        * onclick="click_function()" calls the function click_function() written in demo.js when the button is clicked.
+                        * class="container" connects the div with the .container style written in main.css.
+                        * alt="demo image" is the text shown when the image is not loaded.
+
+                    Notes (changes made from the class code):
+                        * In class the paths were written with backslashes, such as '\css\main.css'. A URL always uses the forward slash (/). So the correct way is 'css/main.css'. A leading slash or backslash at the start of the path is also not needed.
+                        * {% load static %} was written inside <head>. It works, but the standard way is to write it at the top of the file.
+                        * <link> is a self-closing tag. It does not need </link>.
+
+                5. The Static Files (Example):-
+
+                    The class code did not show the contents of the static files, so simple examples are given.
+
+                    File: static/css/main.css
+
+                        body {
+                            font-family: Arial, Helvetica, sans-serif;
+                            background-color: #f2f2f2;
+                            text-align: center;
+                        }
+
+                        h1 {
+                            color: #0d6efd;
+                        }
+
+                        .container {
+                            background-color: white;
+                            width: 300px;
+                            margin: 20px auto;
+                            padding: 10px;
+                            border: 2px solid #0d6efd;
+                        }
+
+                    File: static/js/demo.js
+
+                        function click_function() {
+                            alert("Button is clicked");
+                        }
+
+                    File: static/images/image.png
+
+                        Any image file. Copy it into the images folder.
+
+                    Here:
+                        * body { } styles the full page.
+                        * h1 { } changes the colour of the heading.
+                        * .container { } is a class selector. It styles every element that has class="container".
+                        * click_function() is the JavaScript function called by the button. It shows a popup message.
+
+                Output:
+
+                    URL (the starting part depends on include() in the project urls.py):
+                        http://127.0.0.1:8000/static_demo/
+
+                    The browser shows:
+                        * The heading "welcome at streamline tech" in blue colour
+                        * The image
+                        * A box with the text "sanket jadhav"
+                        * A button "click me". On clicking it, a popup message appears.
+
+                    In the page source, the tags change into:
+                        <link rel="stylesheet" href="/static/css/main.css">
+                        <img src="/static/images/image.png" alt="demo image">
+                        <script src="/static/js/demo.js"></script>
+
+                    To check a static file directly, open its URL in the browser:
+                        http://127.0.0.1:8000/static/css/main.css
+
+            6. How Django Serves Static Files:-
+
+                Flow of a Static File Request:
+
+                    Template: {% static 'css/main.css' %}
+                         |
+                         v
+                    URL is created: /static/css/main.css
+                         |
+                         v
+                    Browser sends a request for this URL
+                         |
+                         v
+                    Django searches the file in STATICFILES_DIRS and in the static folder of every app
+                         |
+                         v
+                    File is found and sent to the browser
+
+                Here:
+                    * Django finds files in two places: the folders listed in STATICFILES_DIRS and the static folder inside every registered application.
+                    * During development (DEBUG = True), the runserver command serves static files automatically.
+                    * When DEBUG = False, Django does not serve static files, so the page loses its design. This is the common reason for missing CSS after deployment.
+
+                Static Files in Production (for knowledge):
+
+                    File: project_name/settings.py
+
+                        STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+                    Run in terminal, inside the project directory:
+
+                    Command:
+                        python manage.py collectstatic
+
+                    Here:
+                        * STATIC_ROOT is the folder where all static files are collected for deployment.
+                        * collectstatic copies the static files of the whole project (and the admin panel) into STATIC_ROOT.
+                        * The web server then serves the files from this folder.
+                        * This is not needed while we develop with runserver.
+
+            7. Difference Between Concepts:-
+
+                1. Difference Between Project-Level and Application-Level static Folder:-
+
+                    | Feature              | Project-Level static            | Application-Level static           |
+                    |----------------------|---------------------------------|------------------------------------|
+                    | Location             | Next to manage.py               | Inside the application folder      |
+                    | STATICFILES_DIRS     | Required                        | Not required                       |
+                    | Used By              | All applications                | Mostly one application             |
+                    | Best For             | Common CSS, JS and images       | Files of one reusable application  |
+
+                2. Difference Between Static Files and Media Files:-
+
+                    | Feature      | Static Files                        | Media Files                              |
+                    |--------------|-------------------------------------|------------------------------------------|
+                    | Added By     | Developer                           | Users (uploaded while the site runs)     |
+                    | Examples     | CSS, JS, logo, icons                | Profile photos, uploaded documents       |
+                    | URL Setting  | STATIC_URL                          | MEDIA_URL                                |
+                    | Folder       | static                              | media                                    |
+                    | Changes      | Changes only when we edit the file | Changes whenever users upload files      |
+
+                3. Difference Between a Fixed Path and the {% static %} Tag:-
+
+                    | Feature        | Fixed Path                     | {% static %} Tag                           |
+                    |----------------|--------------------------------|--------------------------------------------|
+                    | Example        | href="/static/css/main.css"    | href="{% static 'css/main.css' %}"         |
+                    | STATIC_URL     | Not used                       | Used automatically                         |
+                    | If URL changes | Every template must be changed | Only STATIC_URL in settings.py is changed  |
+                    | Recommended    | No                             | Yes                                        |
+
+            8. Common Errors:-
+
+                | Error                                              | Reason                                                              |
+                |----------------------------------------------------|---------------------------------------------------------------------|
+                | Invalid block tag: 'static'. Did you forget to load| {% load static %} is missing in the template                        |
+                | CSS or image not showing (404 in terminal)         | Wrong folder name, wrong file name or the static folder not found   |
+                | 404 for /static/css/main.css                       | STATICFILES_DIRS is missing for the project-level static folder     |
+                | Static files not found                             | 'django.contrib.staticfiles' is missing in INSTALLED_APPS           |
+                | File name works on Windows but fails on server     | Upper and lower case letters do not match (Linux is case-sensitive) |
+                | Old CSS or JS is still shown                       | Browser cache. Refresh the page using Ctrl + F5                     |
+                | Design is lost when DEBUG = False                  | Django does not serve static files without deployment setup         |
+                | Path written with backslash or leading slash       | Use forward slash and write the path as 'css/main.css'              |
+
+            9. Important Points for Day 9:-
+
+                * Static files are the files that do not change, such as CSS, JavaScript, images and fonts.
+                * The app django.contrib.staticfiles manages static files. It is present in INSTALLED_APPS by default.
+                * STATIC_URL is the URL prefix of static files. Its default value is 'static/'.
+                * STATICFILES_DIRS is a list of extra static folders. It is needed for a project-level static folder.
+                * The application-level static folder is found automatically.
+                * The folder name must be static. We create it manually.
+                * Keep separate folders css, js and images inside static.
+                * {% load static %} must be written in every template that uses static files.
+                * {% static 'css/main.css' %} creates the URL of a static file.
+                * Always use a forward slash in the path and do not start the path with a slash.
+                * Do not write the word static again inside the path.
+                * A static file can be opened directly by its URL, such as /static/css/main.css.
+                * During development, runserver serves the static files automatically.
+                * With DEBUG = False, static files are not served. Use STATIC_ROOT and collectstatic for deployment.
+                * Refresh the browser with Ctrl + F5 if the old CSS or JS is shown.
+                * Static files are added by the developer. Media files are uploaded by users.
+
+            10. Quick Revision:-
+
+                | Concept              | Key Point                                              |
+                |----------------------|--------------------------------------------------------|
+                | Static Files         | Files that do not change: CSS, JS, images, fonts       |
+                | staticfiles          | Django app that manages static files                   |
+                | STATIC_URL           | URL prefix of static files                             |
+                | STATICFILES_DIRS     | Extra folders where Django searches static files       |
+                | static folder        | Folder created manually to keep static files           |
+                | {% load static %}    | Loads the static tag in a template                     |
+                | {% static 'path' %}  | Creates the URL of a static file                       |
+                | css/main.css         | Path written from inside the static folder             |
+                | STATIC_ROOT          | Folder where collectstatic collects files              |
+                | collectstatic        | Command used for deployment                            |
+                | Media Files          | Files uploaded by users                                |
+                | Ctrl + F5            | Refreshes the page and clears the browser cache        |
+
+        Interview Questions On Django Day 9:-
+
+            1. What are Static Files in Django?
+                Static files are files that do not change while the website runs, such as CSS, JavaScript, images and fonts.
+
+            2. Why do we use Static Files?
+                To keep design, behaviour and images in separate files, reuse them in many templates and keep the project organized.
+
+            3. Which Django app manages static files?
+                django.contrib.staticfiles. It is present in INSTALLED_APPS by default.
+
+            4. What is STATIC_URL?
+                STATIC_URL is the URL prefix used for static files in the browser. Its default value is 'static/'.
+
+            5. What is STATICFILES_DIRS?
+                It is a list of extra folders where Django searches for static files. It is needed when the static folder is created in the project folder.
+
+                Ex:-
+                    STATICFILES_DIRS = [BASE_DIR / 'static']
+
+            6. Why do we write {% load static %} in a template?
+                It loads the static tag library. Without it, Django shows the error "Invalid block tag: 'static'".
+
+            7. What is the use of the {% static %} tag?
+                It creates the correct URL of a static file.
+
+                Ex:-
+                    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+
+            8. How do we connect a CSS file, an image and a JavaScript file in a template?
+
+                CSS → <link rel="stylesheet" href="{% static 'css/main.css' %}">
+                Image → <img src="{% static 'images/image.png' %}">
+                JavaScript → <script src="{% static 'js/demo.js' %}"></script>
+
+            9. Why is the {% static %} tag better than writing the path directly?
+                If the STATIC_URL changes, only settings.py needs to be changed and not every template.
+
+            10. Where does Django search for static files?
+                In the folders listed in STATICFILES_DIRS and in the static folder of every registered application.
+
+            11. Why does the CSS or image not load?
+                Common reasons are: {% load static %} is missing, the file name or folder name is wrong, STATICFILES_DIRS is missing, or the browser shows old cached files.
+
+            12. What is the difference between Static Files and Media Files?
+
+                Static Files → Added by the developer (CSS, JS, logo). Uses STATIC_URL.
+                Media Files → Uploaded by users (photos, documents). Uses MEDIA_URL.
+
+            13. What is collectstatic?
+                It is a command that copies all static files into the STATIC_ROOT folder for deployment.
+
+                Ex:-
+                    python manage.py collectstatic
+
+            14. Does Django serve static files when DEBUG is False?
+                No. runserver serves static files only when DEBUG = True. In production, the web server serves them after collectstatic.
+
+            ⭐ Quick Revision
+
+                Static files → CSS, JS, images, fonts
+                STATIC_URL → URL prefix, default 'static/'
+                STATICFILES_DIRS → Extra static folders
+                {% load static %} → Compulsory at the top of the template
+                {% static 'css/main.css' %} → URL of a static file
+                Forward slash → Always use / in paths
+                DEBUG = False → Static files not served by Django
+                collectstatic → Collects files into STATIC_ROOT
+                Static vs Media → Developer files vs user uploads
+
+    -_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-
+
+    Internship Day 50(30/11/26):-
+
+        Django Notes: Day 10 - CRUD Operations (Create and Read) Using ModelForm:-
+
+            1. Introduction to CRUD Operations:-
+
+                * Definition: CRUD stands for Create, Read, Update and Delete. These are the four basic operations performed on the data of a database.
+                * Almost every web application (student records, employee lists, shopping sites) uses CRUD operations.
+                * In Day 8 we added data using the admin panel. In Day 10 we add and show data using our own web page.
+                * Today we learned two operations: Create (add a new record) and Read (show all records).
+
+                1. CRUD Operations:-
+
+                    | Operation | Meaning                         | SQL Command | Status                |
+                    |-----------|---------------------------------|-------------|-----------------------|
+                    | Create    | Add a new record                | INSERT      | Done in Day 10        |
+                    | Read      | Show the existing records       | SELECT      | Done in Day 10        |
+                    | Update    | Change an existing record       | UPDATE      | Will be done later    |
+                    | Delete    | Remove a record                 | DELETE      | Will be done later    |
+
+                2. What We Built:-
+
+                    A single page where:
+                        * A form is shown to add a new intern (Create).
+                        * A table below the form shows all interns saved in the database (Read).
+
+                3. Flow of the Page:-
+
+                    Example of Request Flow:
+
+                        Browser opens the URL (GET request)
+                             |
+                             v
+                        View creates an empty form  +  gets all interns from the database
+                             |
+                             v
+                        Template shows the form and the table
+                             |
+                        User fills the form and clicks "Add Intern" (POST request)
+                             |
+                             v
+                        View puts the submitted data into the form and checks it
+                             |
+                        -----------------------------
+                        |                           |
+                        v                           v
+                      Valid                       Not valid
+                        |                           |
+                        v                           v
+                    form.save()                 Same page is shown again
+                    (record is added)           with error messages
+                        |
+                        v
+                    redirect  --->  New GET request  --->  Table shows the new row
+
+            2. Django Forms and ModelForm:-
+
+                1. What is a Django Form? :-
+
+                    * A Django form is a Python class that creates HTML form fields, checks (validates) the data entered by the user and gives the clean data back.
+                    * Forms are imported from django.forms.
+                    * Without forms, we would have to write every HTML input by hand and check every value manually.
+
+                2. What is a ModelForm? :-
+
+                    * A ModelForm is a special form that is created directly from a model.
+                    * Django reads the model fields and creates the matching form fields automatically.
+                    * It also has the save() method that stores the data into the database table.
+                    * So we do not repeat the field details in the form and in the model.
+
+                    Syntax:
+                        class FormName(forms.ModelForm):
+                            class Meta:
+                                model = ModelName
+                                fields = ['field1', 'field2']
+
+                3. How Model Fields Change into Form Fields:-
+
+                    | Model Field          | Form Field (HTML Input)               |
+                    |----------------------|---------------------------------------|
+                    | CharField            | Text box                              |
+                    | EmailField           | Text box with email format check      |
+                    | DateField            | Text box with date check              |
+                    | IntegerField         | Number box                            |
+                    | BooleanField         | Check box                             |
+
+                    Here:
+                        * Labels are created from the field names. For example, start_date becomes "Start date".
+                        * A field without blank=True in the model is compulsory in the form.
+                        * Rules from the model, such as max_length and unique=True, are also applied in the form.
+
+            3. Steps to Perform Create and Read:-
+
+                Step 1: Create the application and register it in INSTALLED_APPS.
+
+                    Run in terminal, inside the project directory (where manage.py is present):
+
+                    Command:
+                        python manage.py startapp intern_app
+
+                    File: project_name/settings.py
+
+                        INSTALLED_APPS = [
+                            'django.contrib.admin',
+                            'django.contrib.auth',
+                            'django.contrib.contenttypes',
+                            'django.contrib.sessions',
+                            'django.contrib.messages',
+                            'django.contrib.staticfiles',
+                            'intern_app',
+                        ]
+
+                Step 2: Create the model in models.py.
+
+                Step 3: Run makemigrations and migrate to create the table.
+
+                Step 4: Create the new file forms.py inside the app folder and write the ModelForm.
+
+                Step 5: Write the view in views.py.
+
+                Step 6: Create the template intern_list.html.
+
+                Step 7: Add the URL patterns.
+
+                Step 8: Run the server and test the page.
+
+                Folder structure:
+
+                    project_name/
+                    |
+                    |-- manage.py
+                    |
+                    |-- project_name/
+                    |   |-- settings.py
+                    |   |-- urls.py
+                    |
+                    |-- intern_app/
+                        |-- __init__.py
+                        |-- admin.py
+                        |-- apps.py
+                        |-- forms.py
+                        |-- models.py
+                        |-- tests.py
+                        |-- urls.py
+                        |-- views.py
+                        |-- migrations/
+                        |-- templates/
+                            |-- intern_list.html
+
+                Note:
+                    * forms.py is NOT created automatically. We create it manually inside the app folder.
+                    * urls.py is also created manually, as learned in Day 2.
+
+            4. Step 2 and 3: The Model and Migrations:-
+
+                File: intern_app/models.py
+
+                    from django.db import models
+
+                    # Create your models here.
+
+                    class Intern(models.Model):
+                        name = models.CharField(max_length=100)
+                        email = models.EmailField(unique=True)
+                        phone = models.CharField(max_length=20)
+                        department = models.CharField(max_length=100)
+                        start_date = models.DateField()
+                        end_date = models.DateField()
+
+                        def __str__(self):
+                            return self.name
+
+                        class Meta:
+                            db_table = 'Intern'
+
+                Here:
+                    * Intern is the model. It becomes the table named Intern (because of db_table).
+                    * name, phone and department store text, so CharField is used with max_length.
+                    * email = EmailField(unique=True). unique=True does not allow two interns with the same email.
+                    * start_date and end_date use DateField to store dates.
+                    * No primary key is written, so Django adds the id field automatically.
+                    * __str__() shows the intern name in the admin panel.
+
+                Run in terminal, inside the project directory:
+
+                Command:
+                    python manage.py makemigrations
+
+                Output:
+                    Migrations for 'intern_app':
+                      intern_app\migrations\0001_initial.py
+                        + Create model Intern
+
+                Command:
+                    python manage.py migrate
+
+                Output:
+                    Applying intern_app.0001_initial... OK
+
+            5. Step 4: Creating the ModelForm:-
+
+                File: intern_app/forms.py (create this file manually)
+
+                    from django import forms
+                    from intern_app.models import Intern
+
+
+                    class InternForm(forms.ModelForm):
+                        class Meta:
+                            model = Intern
+                            fields = [
+                                'name',
+                                'email',
+                                'phone',
+                                'department',
+                                'start_date',
+                                'end_date',
+                            ]
+
+                Here:
+                    * forms is imported from django. ModelForm is the parent class.
+                    * Intern is imported from models.py because the form is created from this model.
+                    * InternForm is the name of our form class.
+                    * class Meta gives extra information to the form.
+                    * model = Intern tells which model is used.
+                    * fields is the list of model fields that should appear in the form. The order of the list is the order on the page.
+                    * The id field is not written because Django creates and fills it automatically.
+                    * The HTML input boxes are generated automatically from this class. We do not write them by hand.
+
+                Other ways to choose the fields:
+
+                    | Option                    | Meaning                                       |
+                    |---------------------------|-----------------------------------------------|
+                    | fields = [...]            | Only the listed fields are shown              |
+                    | fields = '__all__'        | All model fields are shown                    |
+                    | exclude = ['end_date']    | All fields except the listed ones are shown   |
+
+                Optional Improvement (date picker):
+
+                    By default, DateField is shown as a text box and the date must be typed as YYYY-MM-DD, for example 2026-08-24. To show a calendar, change the widget.
+
+                        class InternForm(forms.ModelForm):
+                            class Meta:
+                                model = Intern
+                                fields = ['name', 'email', 'phone', 'department', 'start_date', 'end_date']
+                                widgets = {
+                                    'start_date': forms.DateInput(attrs={'type': 'date'}),
+                                    'end_date': forms.DateInput(attrs={'type': 'date'}),
+                                }
+
+                    Here:
+                        * widgets decides which HTML input is used for a field.
+                        * attrs={'type': 'date'} creates <input type="date">, which shows a calendar in the browser.
+
+            6. Step 5: The View (Create and Read Together):-
+
+                File: intern_app/views.py
+
+                    from django.shortcuts import redirect, render
+                    from intern_app.forms import InternForm
+                    from intern_app.models import Intern
+
+                    # Create your views here.
+                    def intern_list(request):
+                        if request.method == 'POST':
+                            form = InternForm(request.POST)
+                            if form.is_valid():
+                                form.save()
+                                return redirect('intern_list')
+                        else:
+                            form = InternForm()
+                        interns = Intern.objects.all()
+
+                        return render(request, 'intern_list.html', {'form': form, 'interns': interns})
+
+                Here:
+                    * redirect and render are imported from django.shortcuts.
+                    * InternForm is imported from forms.py and Intern is imported from models.py.
+                    * request.method == 'POST' checks whether the user clicked the Add Intern button.
+                    * InternForm(request.POST) creates a form filled with the submitted data. This is called a bound form.
+                    * form.is_valid() checks all the data. It returns True if every field is correct (compulsory fields filled, valid email, valid dates, email not repeated).
+                    * form.save() creates a new row in the Intern table using the form data. This is the Create operation.
+                    * return redirect('intern_list') sends the browser to the page again using the URL name. This creates a new GET request.
+                    * else runs for the first visit (GET request). InternForm() creates an empty form. This is called an unbound form.
+                    * Intern.objects.all() gets all the records of the Intern table. This is the Read operation.
+                    * render() sends the form and the interns to the template using a dictionary.
+
+                Important Things to Understand:
+                    * If the form is NOT valid, the view skips the redirect, reaches render() and shows the same form with the entered data and error messages.
+                    * The redirect after a successful save is important. If we use render() after saving, refreshing the page (F5) would send the same data again and add a duplicate record. This pattern is called Post-Redirect-Get.
+                    * Behind the scenes Django runs SQL for us:
+                        form.save()            ->  INSERT INTO Intern ...
+                        Intern.objects.all()   ->  SELECT * FROM Intern
+
+                Note (change made from the class code):
+                    * In class the code was redirect('/'), which goes to the root URL. It works only if this page is opened at the root URL. redirect('intern_list') uses the URL name, so it works wherever the URL is placed.
+
+                About objects:
+                    * objects is the manager of the model. It gives the methods to work with the table.
+                    * Intern.objects.all() returns a QuerySet, which is a collection of Intern objects that we can use in a for loop.
+
+            7. Step 6: The Template:-
+
+                File: intern_app/templates/intern_list.html
+
+                    <!DOCTYPE html>
+                    <html lang="en">
+                    <head>
+                        <meta charset="UTF-8">
+                        <title>Intern List</title>
+                    </head>
+                    <body>
+
+                        <form method="POST" action="{% url 'intern_list' %}">
+                            {% csrf_token %}
+                            {{ form.as_p }}
+                            <button type="submit">
+                                Add Intern
+                            </button>
+                        </form>
+
+                        <table border="1">
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Department</th>
+                                <th>Start Date</th>
+                                <th>End Date</th>
+                            </tr>
+                            {% for intern in interns %}
+                            <tr>
+                                <td>{{ intern.name }}</td>
+                                <td>{{ intern.email }}</td>
+                                <td>{{ intern.phone }}</td>
+                                <td>{{ intern.department }}</td>
+                                <td>{{ intern.start_date }}</td>
+                                <td>{{ intern.end_date }}</td>
+                            </tr>
+                            {% endfor %}
+                        </table>
+
+                    </body>
+                    </html>
+
+                Here:
+                    * <form method="POST"> sends the data using the POST method.
+                    * action="{% url 'intern_list' %}" sends the data to the URL that has the name intern_list in urls.py. {% url %} creates the URL from the name, so if the URL changes later, the template does not need any change.
+                    * {% csrf_token %} adds the security token. It is compulsory in every POST form (learned in Day 7).
+                    * {{ form.as_p }} shows all the form fields. Every field (label + input) is placed inside a <p> tag.
+                    * The form fields and their HTML are generated by Django from the InternForm class.
+                    * type="submit" button sends the form.
+                    * <table border="1"> creates a table with borders.
+                    * The heading row (<th>) is outside the loop, so it comes once.
+                    * {% for intern in interns %} takes one Intern object at a time. The <tr> row is inside the loop, so one row is created for every intern.
+                    * {{ intern.name }} reads the field of the object using a dot.
+                    * {% endfor %} closes the loop.
+
+                Note:
+                    * In class, only the form and the table were written in the template. They must be placed inside the <body> of a complete HTML page, as written above.
+
+                Ways to Show a Form:
+
+                    | Method           | Output                                        |
+                    |------------------|-----------------------------------------------|
+                    | form.as_p        | Every field inside a <p> tag                  |
+                    | form.as_table    | Every field inside table rows (<tr>)          |
+                    | form.as_ul       | Every field inside list items (<li>)          |
+
+                    Note:
+                        form.as_table and form.as_ul do not create the outer <table> or <ul> tag. We must write it ourselves.
+
+            8. Step 7: URL Patterns:-
+
+                File: intern_app/urls.py (create this file manually)
+
+                    from django.urls import path
+                    from . import views
+
+                    urlpatterns = [
+                        path('', views.intern_list, name='intern_list'),
+                    ]
+
+                File: project_name/urls.py
+
+                    from django.contrib import admin
+                    from django.urls import path, include
+
+                    urlpatterns = [
+                        path('admin/', admin.site.urls),
+                        path('', include('intern_app.urls')),
+                    ]
+
+                Here:
+                    * name='intern_list' is the URL name. It is used in redirect('intern_list') and in {% url 'intern_list' %}.
+                    * The empty route '' means the page opens at the main address.
+
+            9. Step 8: Run and Output:-
+
+                Run in terminal, inside the project directory:
+
+                Command:
+                    python manage.py runserver
+
+                Open in browser:
+                    http://127.0.0.1:8000/
+
+                First visit (no data):
+
+                    The browser shows:
+                        * A form with the fields Name, Email, Phone, Department, Start date and End date.
+                        * The button Add Intern.
+                        * A table with only the heading row.
+
+                After adding one intern (sample data):
+
+                    Name       : Rahul Patil
+                    Email      : rahul@gmail.com
+                    Phone      : 9876543210
+                    Department : Python Full Stack
+                    Start date : 2026-08-24
+                    End date   : 2027-02-24
+
+                    The page reloads with the empty form, and the table shows a new row with these values. The date format in the table is decided by Django, for example Aug. 24, 2026.
+
+                Invalid data:
+
+                    | Mistake                        | Error Message Shown                            |
+                    |--------------------------------|------------------------------------------------|
+                    | A field is left empty          | This field is required.                        |
+                    | Same email is added again      | Intern with this Email already exists.         |
+                    | Wrong date such as 24-08-2026  | Enter a valid date.                            |
+                    | Wrong email such as rahul@     | Enter a valid email address.                   |
+
+                    The record is not saved. The same page opens with the entered data and the error message.
+
+                Check the data:
+                    * The records can also be seen in the admin panel after registering the Intern model in admin.py (as learned in Day 8).
+
+            10. Difference Between Concepts:-
+
+                1. Difference Between Form and ModelForm:-
+
+                    | Feature          | forms.Form                          | forms.ModelForm                          |
+                    |------------------|-------------------------------------|------------------------------------------|
+                    | Fields           | Every field is written manually     | Created automatically from the model     |
+                    | Linked to Model  | No                                  | Yes (Meta: model)                        |
+                    | save() Method    | Not available                       | Available, stores data in the database   |
+                    | Best For         | Forms not related to a table        | Forms that add or edit table data        |
+
+                2. Difference Between Bound Form and Unbound Form:-
+
+                    | Feature       | Unbound Form                     | Bound Form                                  |
+                    |---------------|----------------------------------|---------------------------------------------|
+                    | Code          | InternForm()                     | InternForm(request.POST)                    |
+                    | Data          | Empty                            | Filled with submitted data                  |
+                    | Used In       | GET request (first visit)        | POST request (after submit)                 |
+                    | is_valid()    | Always False (no data)           | Checks the data                             |
+
+                3. Difference Between render() and redirect():-
+
+                    | Feature        | render()                              | redirect()                                 |
+                    |----------------|---------------------------------------|--------------------------------------------|
+                    | Purpose        | Shows a template with data            | Sends the browser to another URL           |
+                    | Request        | Same request continues                | A new GET request is made                  |
+                    | Used When      | Showing the page, showing form errors | After the data is saved successfully       |
+                    | After Refresh  | Form data can be sent again           | Safe, no duplicate record                  |
+
+                4. Difference Between Create and Read Operations in This Page:-
+
+                    | Feature       | Create                        | Read                                  |
+                    |---------------|-------------------------------|---------------------------------------|
+                    | Request       | POST                          | GET                                   |
+                    | Code          | form.save()                   | Intern.objects.all()                  |
+                    | SQL           | INSERT                        | SELECT                                |
+                    | Template      | Form with {% csrf_token %}    | Table with a for loop                 |
+
+            11. Common Errors:-
+
+                | Error                                                | Reason                                                            |
+                |------------------------------------------------------|-------------------------------------------------------------------|
+                | 403 Forbidden (CSRF verification failed)             | {% csrf_token %} is missing in the form                           |
+                | NoReverseMatch: Reverse for 'intern_list' not found  | name='intern_list' is missing in urls.py                          |
+                | ImportError: cannot import name 'InternForm'         | forms.py is not created or the class name is spelled wrongly      |
+                | OperationalError: no such table: Intern              | makemigrations and migrate are not run                            |
+                | Data is not saved and no error is visible            | The form is not valid and the errors are not shown on the page    |
+                | Duplicate rows after refreshing the page             | render() is used after saving instead of redirect()               |
+                | Date field shows "Enter a valid date."               | The date is not typed as YYYY-MM-DD in the text box               |
+                | ValueError: view didn't return an HttpResponse       | The view has no return statement                                  |
+                | TemplateDoesNotExist: intern_list.html               | The file is not inside the templates folder of the app            |
+                | Table is empty after saving                          | Wrong key name in render() or in the for loop                     |
+
+            12. Important Points for Day 10:-
+
+                * CRUD means Create, Read, Update and Delete.
+                * Create uses form.save() and Read uses Model.objects.all().
+                * forms.py is created manually inside the application folder.
+                * ModelForm creates a form automatically from a model.
+                * class Meta inside the form needs model and fields.
+                * The id field is not written in the form fields.
+                * Rules of the model (max_length, unique=True) are also checked by the form.
+                * InternForm() is an empty (unbound) form for GET.
+                * InternForm(request.POST) is a form with data (bound) for POST.
+                * form.is_valid() checks the data and returns True or False.
+                * form.save() inserts a new record into the table.
+                * Always use redirect() after a successful save to avoid duplicate records on refresh.
+                * If the form is not valid, render() shows the same page with error messages.
+                * Intern.objects.all() returns all the records of the table.
+                * The view sends the form and the records to the template using a dictionary.
+                * {{ form.as_p }} shows all form fields in <p> tags.
+                * {% csrf_token %} is compulsory in the POST form.
+                * {% url 'name' %} creates the URL from the URL name.
+                * A for loop in the template shows the records in a table.
+                * Run makemigrations and migrate before using the model.
+
+            13. Quick Revision:-
+
+                | Concept               | Key Point                                              |
+                |-----------------------|--------------------------------------------------------|
+                | CRUD                  | Create, Read, Update, Delete                           |
+                | Django Form           | Python class that creates and checks HTML forms        |
+                | ModelForm             | Form created automatically from a model               |
+                | class Meta            | Gives model and fields to the ModelForm                |
+                | fields                | List of model fields shown in the form                 |
+                | Unbound Form          | Empty form, InternForm()                               |
+                | Bound Form            | Form with data, InternForm(request.POST)               |
+                | is_valid()            | Checks the form data                                   |
+                | form.save()           | Adds a new record to the table (Create)                |
+                | Model.objects.all()   | Gets all records of the table (Read)                   |
+                | redirect()            | Sends the browser to another URL after saving          |
+                | {{ form.as_p }}       | Shows the form fields in <p> tags                      |
+                | {% url 'name' %}      | Creates the URL from its name                          |
+                | {% csrf_token %}      | Security token for the POST form                       |
+                | unique=True           | Does not allow a repeated value                        |
+
+        Interview Questions On Django Day 10:-
+
+            1. What is CRUD?
+                CRUD stands for Create, Read, Update and Delete. These are the four basic operations performed on database data.
+
+            2. Which Django code is used for Create and Read operations?
+                Create → form.save()
+                Read → Model.objects.all()
+
+            3. What is a Django Form?
+                A Django form is a Python class that creates HTML form fields and validates the data entered by the user.
+
+            4. What is a ModelForm?
+                A ModelForm is a form created directly from a model. Django creates the form fields automatically and the save() method stores the data in the database.
+
+            5. What is the difference between Form and ModelForm?
+
+                Form → Fields are written manually and it has no save() method.
+                ModelForm → Fields come from the model and it has save().
+
+            6. What is the use of class Meta in a ModelForm?
+                It tells the form which model to use (model) and which fields to show (fields).
+
+                Ex:-
+                    class Meta:
+                        model = Intern
+                        fields = ['name', 'email']
+
+            7. How can we show all model fields in a ModelForm?
+                Write fields = '__all__' inside class Meta.
+
+            8. What does form.is_valid() do?
+                It checks the submitted data and returns True when all the fields are correct. Otherwise it returns False and keeps the error messages.
+
+            9. What does form.save() do?
+                It stores the form data as a new record in the database table.
+
+            10. What is the difference between InternForm() and InternForm(request.POST)?
+
+                InternForm() → Empty form (unbound), used for a GET request.
+                InternForm(request.POST) → Form with submitted data (bound), used for a POST request.
+
+            11. Why do we use redirect() after saving the form?
+                So that refreshing the page does not send the same data again and create a duplicate record.
+
+            12. What is the difference between render() and redirect()?
+
+                render() → Shows a template with data.
+                redirect() → Sends the browser to another URL (a new GET request).
+
+            13. What does Intern.objects.all() return?
+                It returns a QuerySet containing all the records of the Intern table. We can use it in a for loop in the template.
+
+            14. What does {{ form.as_p }} do?
+                It shows every form field (label and input) inside a <p> tag.
+
+            15. What is the use of {% url 'intern_list' %} in a template?
+                It creates the URL from the URL name given in urls.py. If the URL changes, the template does not need a change.
+
+            16. What happens if we submit an email that already exists?
+                Because the model has unique=True on email, the form is not valid and shows the error "Intern with this Email already exists." The record is not saved.
+
+            17. Where do we create the forms.py file?
+                Inside the application folder. It is created manually.
+
+            ⭐ Quick Revision
+
+                CRUD → Create, Read, Update, Delete
+                Create → form.save()
+                Read → Model.objects.all()
+                ModelForm → Form created from a model
+                Meta → model and fields
+                InternForm() → Empty form (GET)
+                InternForm(request.POST) → Form with data (POST)
+                is_valid() → Checks the data
+                redirect() → After saving, avoids duplicates
+                {{ form.as_p }} → Shows the form
+                {% url 'name' %} → URL from its name
+                {% csrf_token %} → Compulsory in POST forms
+
+    -_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-
