@@ -3104,3 +3104,567 @@ Django Notes & Interview Questions:-
                 jQuery toggle() → Show or hide an element
 
     -_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-
+
+    Internship Day 48(27/11/26):-
+
+        Django Notes: Day 8 - Models, Migrations and Admin Panel:-
+
+            1. Introduction to Models:-
+
+                * Definition: A model is a Python class that describes the structure of a database table. Django creates the table for us from this class.
+                * Models are the "M" in the MVT (Model-View-Template) architecture.
+                * One model class = one database table.
+                * One variable (field) in the class = one column of the table.
+                * One object of the class = one row of the table.
+                * Models are written in the models.py file of an application.
+                * With models we do not write SQL queries manually. Django ORM does the database work using Python code.
+
+                1. Why Do We Use Models? :-
+
+                    * To store data permanently in a database.
+                    * To create tables using Python code instead of SQL.
+                    * To keep the database structure in one place (models.py).
+                    * To work with different databases (SQLite, MySQL, PostgreSQL) without changing the code.
+                    * To manage data easily from the Django admin panel.
+
+                2. Model vs Database Table:-
+
+                    | Model (Python)                  | Database Table                 |
+                    |---------------------------------|--------------------------------|
+                    | Class Student                   | Table Student                  |
+                    | Variable name = CharField(...)  | Column name                    |
+                    | One object of Student           | One row (one record)           |
+                    | Field type (CharField)          | Data type of the column        |
+
+                3. Default Database of Django:-
+
+                    Django uses SQLite by default. The database file db.sqlite3 is created in the project folder (next to manage.py). The database settings are in settings.py.
+
+                    File: database_project/settings.py
+
+                        DATABASES = {
+                            'default': {
+                                'ENGINE': 'django.db.backends.sqlite3',
+                                'NAME': BASE_DIR / 'db.sqlite3',
+                            }
+                        }
+
+                    Here:
+                        * DATABASES stores the database configuration of the project.
+                        * ENGINE tells which database is used. For MySQL or PostgreSQL this value changes.
+                        * NAME is the location of the database file.
+
+            2. Steps to Create and Use a Model:-
+
+                Step 1: Create the project and the application.
+
+                    Run in terminal:
+
+                    Command:
+                        django-admin startproject database_project
+
+                    Run in terminal, inside the project directory (where manage.py is present):
+
+                    Command:
+                        python manage.py startapp database_app
+
+                Step 2: Register the application in settings.py.
+
+                    File: database_project/settings.py
+
+                        INSTALLED_APPS = [
+                            'django.contrib.admin',
+                            'django.contrib.auth',
+                            'django.contrib.contenttypes',
+                            'django.contrib.sessions',
+                            'django.contrib.messages',
+                            'django.contrib.staticfiles',
+                            'database_app',
+                        ]
+
+                    Note:
+                        If the app is not added here, Django does not find its models and makemigrations shows "No changes detected".
+
+                Step 3: Create the model class in models.py.
+
+                Step 4: Run makemigrations to create the migration file.
+
+                Step 5: Run migrate to create the table in the database.
+
+                Step 6: Register the model in admin.py.
+
+                Step 7: Create a superuser using createsuperuser.
+
+                Step 8: Run the server and open the admin panel to add data.
+
+                Summary of the Steps:
+
+                    | Step   | Work to Do                          | File / Command                           |
+                    |--------|-------------------------------------|------------------------------------------|
+                    | Step 1 | Create project and application      | django-admin startproject, startapp      |
+                    | Step 2 | Register the application            | settings.py (INSTALLED_APPS)             |
+                    | Step 3 | Create the model class              | database_app/models.py                   |
+                    | Step 4 | Create the migration file           | python manage.py makemigrations          |
+                    | Step 5 | Create the table in the database    | python manage.py migrate                 |
+                    | Step 6 | Register the model in admin         | database_app/admin.py                    |
+                    | Step 7 | Create admin user                   | python manage.py createsuperuser         |
+                    | Step 8 | Run server and open admin panel     | python manage.py runserver               |
+
+            3. Creating a Model:-
+
+                Syntax:
+                    class ModelName(models.Model):
+                        field_name = models.FieldType(options)
+
+                Example:
+
+                    File: database_app/models.py
+
+                        from django.db import models
+
+                        # Create your models here.
+
+                        class Student(models.Model):
+
+                            roll_no = models.IntegerField(primary_key=True)
+                            name = models.CharField(max_length=100)
+                            email = models.EmailField()
+                            address = models.CharField(max_length=200)
+                            phone = models.CharField(max_length=15)
+
+                            # String representation of the model
+                            def __str__(self):
+                                return self.name
+
+                            # Changing the name of the table in the database
+                            class Meta:
+                                db_table = "Student"
+
+                Here:
+                    * from django.db import models imports the models module of Django.
+                    * Student is the model class. It becomes the table. A model name is written in singular form and starts with a capital letter.
+                    * models.Model is the parent class. Every model must inherit it.
+                    * roll_no, name, email, address and phone are fields. They become the columns of the table.
+                    * models.IntegerField stores whole numbers.
+                    * models.CharField(max_length=100) stores short text. max_length is the maximum number of characters.
+                    * models.EmailField() stores an email address and checks that its format is correct.
+                    * primary_key=True makes roll_no the primary key of the table.
+                    * __str__(self) decides how one object is shown as text. Here it shows the student name.
+                    * class Meta stores extra settings of the model.
+                    * db_table = "Student" sets our own table name.
+
+                Notes (changes made from the class code):
+                    * primary_key=0 was written in class. The correct value is True. The value 0 means False, so roll_no is not a primary key and Django adds an extra id field automatically.
+                    * address = models.CharField() had no max_length. It is better to always write max_length. Some databases (such as MySQL) need it and older Django versions give an error.
+                    * phone was IntegerField in class. IntegerField is meant for numbers up to 2147483647. A 10-digit phone number such as 9822667175 is bigger than this, and it can fail in databases like PostgreSQL. We also never do calculations on a phone number and it may start with 0 or +91. So phone is stored as text using CharField(max_length=15).
+
+                1. Primary Key:-
+
+                    * A primary key is a field that identifies each row uniquely. Two rows cannot have the same primary key value.
+                    * If we do not write any primary key, Django adds a field named id automatically. It is an auto-increasing number (1, 2, 3...).
+                    * If we write primary_key=True on a field, Django does not add the id field.
+                    * Adding a duplicate roll_no gives an IntegrityError.
+
+                2. The __str__() Method:-
+
+                    * Without __str__, Django shows an object as Student object (1) in the admin panel. This is not useful.
+                    * With __str__ returning self.name, the admin panel shows the student name.
+
+                3. The Meta Class and db_table:-
+
+                    * By default Django names the table as appname_modelname in small letters. For our model it is database_app_student.
+                    * db_table = "Student" changes the table name to Student.
+
+            4. Common Field Types:-
+
+                | Field Type        | Purpose                                      | Example                                       |
+                |-------------------|----------------------------------------------|-----------------------------------------------|
+                | CharField         | Short text (max_length is compulsory)        | models.CharField(max_length=100)              |
+                | TextField         | Long text                                    | models.TextField()                            |
+                | IntegerField      | Whole numbers                                | models.IntegerField()                         |
+                | BigIntegerField   | Very large whole numbers                     | models.BigIntegerField()                      |
+                | FloatField        | Decimal numbers                              | models.FloatField()                           |
+                | DecimalField      | Exact decimal numbers such as price          | models.DecimalField(max_digits=8, decimal_places=2) |
+                | BooleanField      | True or False                                | models.BooleanField(default=True)             |
+                | EmailField        | Email address with format check              | models.EmailField()                           |
+                | DateField         | Date                                         | models.DateField()                            |
+                | DateTimeField     | Date and time                                | models.DateTimeField(auto_now_add=True)       |
+
+                Common Field Options:
+
+                | Option           | Purpose                                                    | Example                              |
+                |------------------|------------------------------------------------------------|--------------------------------------|
+                | max_length       | Maximum characters allowed in text                         | max_length=100                       |
+                | primary_key      | Makes the field the primary key                            | primary_key=True                     |
+                | unique           | Does not allow duplicate values                            | unique=True                          |
+                | null             | Allows NULL (empty) value in the database                  | null=True                            |
+                | blank            | Allows an empty value in forms and the admin panel         | blank=True                           |
+                | default          | Gives a default value                                      | default="Pune"                       |
+
+            5. Migrations:-
+
+                * Definition: A migration is a Python file that records the changes made in models. Django uses it to create or change tables in the database.
+                * Migration files are stored in the migrations folder of the application.
+                * We run two commands one after another: makemigrations and migrate.
+
+                1. makemigrations Command:-
+
+                    It reads the models and creates a migration file. It does not change the database.
+
+                    Run in terminal, inside the project directory:
+
+                    Command:
+                        python manage.py makemigrations
+
+                    Output:
+                        Migrations for 'database_app':
+                          database_app\migrations\0001_initial.py
+                            + Create model Student
+
+                    Here:
+                        * 0001_initial.py is the first migration file. The next one will be 0002_...
+                        * + Create model Student means a new model is detected.
+
+                2. migrate Command:-
+
+                    It runs the migration files and creates or changes the tables in the database.
+
+                    Run in terminal, inside the project directory:
+
+                    Command:
+                        python manage.py migrate
+
+                    Output:
+                        Operations to perform:
+                          Apply all migrations: admin, auth, contenttypes, database_app, sessions
+                        Running migrations:
+                          Applying contenttypes.0001_initial... OK
+                          ...
+                          Applying database_app.0001_initial... OK
+
+                    Here:
+                        * It applies Django's own migrations (admin, auth, contenttypes, sessions) and also our database_app migration.
+                        * Tables for users, groups, sessions and our Student table are created in db.sqlite3.
+
+                3. The Migration File:-
+
+                    This file is generated automatically when makemigrations runs. We should not write or edit it manually.
+
+                    File: database_app/migrations/0001_initial.py
+
+                        # Generated by Django 6.1.3 on 2026-11-27 07:17
+
+                        from django.db import migrations, models
+
+
+                        class Migration(migrations.Migration):
+
+                            initial = True
+
+                            dependencies = [
+                            ]
+
+                            operations = [
+                                migrations.CreateModel(
+                                    name='Student',
+                                    fields=[
+                                        ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+                                        ('name', models.IntegerField(primary_key=0)),
+                                        ('email', models.EmailField(max_length=254)),
+                                        ('address', models.CharField()),
+                                        ('phone', models.IntegerField()),
+                                    ],
+                                    options={
+                                        'db_table': 'Student',
+                                    },
+                                ),
+                            ]
+
+                    Here:
+                        * The first line shows the Django version and the date of creation.
+                        * initial = True means this is the first migration of the app.
+                        * dependencies = [] means this migration does not depend on any other migration.
+                        * operations is the list of work to be done. migrations.CreateModel creates a new table.
+                        * name='Student' is the model name.
+                        * fields is the list of columns.
+                        * ('id', models.BigAutoField(...)) is the automatic primary key. It is added by Django because no field had a correct primary key.
+                        * EmailField(max_length=254) shows that Django gave a default max_length of 254 to the email field.
+                        * options={'db_table': 'Student'} comes from class Meta.
+
+                    Important Note:
+                        * This migration file was created from an older version of the model (name was IntegerField and roll_no was not there). It does not match the final models.py.
+                        * A migration file is a record of the model at the time when makemigrations ran. If we change the model later, we must run makemigrations again. Django creates a new file such as 0002_auto_....py. After that, run migrate again.
+                        * We should not edit an already applied migration file.
+                        * For this practice project we can also delete 0001_initial.py and db.sqlite3 and run both commands again, but this should never be done in a real project that has data.
+                        * After the corrected model, the fields list in the new migration looks like this:
+
+                            fields=[
+                                ('roll_no', models.IntegerField(primary_key=True, serialize=False)),
+                                ('name', models.CharField(max_length=100)),
+                                ('email', models.EmailField(max_length=254)),
+                                ('address', models.CharField(max_length=200)),
+                                ('phone', models.CharField(max_length=15)),
+                            ],
+
+                Flow of Model Changes:
+
+                    models.py (write or change model)
+                         |
+                         v
+                    python manage.py makemigrations  --->  migrations/0001_initial.py
+                         |
+                         v
+                    python manage.py migrate  --->  table created in db.sqlite3
+
+            6. Django Admin Panel:-
+
+                * Definition: The admin panel is a ready-made website given by Django to add, view, edit and delete the data of models.
+                * It is available at the URL /admin/. The URL is already present in the project urls.py.
+                * Only a superuser (or a staff user) can log in.
+
+                1. Create a Superuser:-
+
+                    A superuser is the main admin user who can use the admin panel fully.
+
+                    Run in terminal, inside the project directory:
+
+                    Command:
+                        python manage.py createsuperuser
+
+                    Output (prompts):
+                        Username (leave blank to use 'yogitajadhav'): admin
+                        Email address: demo@gmail.com
+                        Password:
+                        Password (again):
+                        Superuser created successfully.
+
+                    Here:
+                        * The password is not shown on the screen while typing.
+                        * Django checks the password. It must have at least 8 characters, must not be too common and must not be entirely numeric.
+                        * If the password is weak, Django shows the warnings and asks "Bypass password validation and create user anyway? [y/N]". Typing y allows a weak password. This is fine only for practice. In real projects always use a strong password.
+                        * The migrate command must be run before createsuperuser because the user table is created by migrate.
+
+                2. Register the Model in admin.py:-
+
+                    A model is shown in the admin panel only after it is registered.
+
+                    Syntax:
+                        admin.site.register(ModelName)
+
+                    Example:
+
+                        File: database_app/admin.py
+
+                            from django.contrib import admin
+                            from database_app.models import Student
+
+                            # Register your models here.
+
+                            admin.site.register(Student)
+
+                    Here:
+                        * admin is imported from django.contrib.
+                        * Student is imported from the models.py of database_app. The import must use the correct app name (database_app).
+                        * admin.site.register(Student) adds the Student model to the admin panel.
+
+                3. Run the Server and Open the Admin Panel:-
+
+                    Run in terminal, inside the project directory:
+
+                    Command:
+                        python manage.py runserver
+
+                    Output:
+                        Watching for file changes with StatReloader
+                        Performing system checks...
+
+                        System check identified no issues (0 silenced).
+
+                    Open in browser:
+                        http://127.0.0.1:8000/admin/
+
+                    Steps in the browser:
+                        1. Log in with the superuser username and password.
+                        2. Under DATABASE_APP, the section Students is shown.
+                        3. Click Add Student, fill roll no, name, email, address and phone, and click Save.
+                        4. The saved student is shown in the list using the name given by __str__().
+                        5. The data is stored in the Student table of db.sqlite3.
+
+                    Here:
+                        * The system check message shows that models and settings have no errors.
+                        * Django adds an "s" to the model name to show it in the plural form (Students).
+                        * If we change the model, we must run makemigrations and migrate again, otherwise the admin page shows the error "no such table" or "no such column".
+
+            7. Difference Between Concepts:-
+
+                1. Difference Between makemigrations and migrate:-
+
+                    | Feature          | makemigrations                         | migrate                                  |
+                    |------------------|----------------------------------------|------------------------------------------|
+                    | Purpose          | Creates the migration file             | Applies the migration to the database    |
+                    | Changes Database | No                                     | Yes                                      |
+                    | Output           | File like 0001_initial.py              | Tables created or changed                |
+                    | Run              | First                                  | Second                                   |
+
+                2. Difference Between null and blank:-
+
+                    | Feature       | null                                    | blank                                         |
+                    |---------------|-----------------------------------------|-----------------------------------------------|
+                    | Level         | Database level                          | Validation level (forms and admin panel)      |
+                    | Meaning       | Column can store NULL                   | Field can be left empty in a form             |
+                    | Default Value | False                                   | False                                         |
+                    | Example       | models.IntegerField(null=True)          | models.CharField(max_length=50, blank=True)   |
+
+                3. Difference Between Default Table Name and db_table:-
+
+                    | Feature      | Default Name                      | With db_table                    |
+                    |--------------|-----------------------------------|----------------------------------|
+                    | Table Name   | database_app_student              | Student                          |
+                    | Written By   | Django automatically              | Developer inside class Meta      |
+
+            8. Common Errors:-
+
+                | Error                                                   | Reason                                                            |
+                |---------------------------------------------------------|-------------------------------------------------------------------|
+                | No changes detected (makemigrations)                    | App is not in INSTALLED_APPS or the model has no new change       |
+                | You have 1 unapplied migration(s)                       | makemigrations is done but migrate is not run                     |
+                | OperationalError: no such table                         | migrate is not run                                                |
+                | OperationalError: no such column                        | Model is changed but makemigrations and migrate are not run again |
+                | CharFields must define a max_length attribute           | max_length is missing in CharField (on databases that need it)    |
+                | IntegrityError: UNIQUE constraint failed                | A duplicate value is added in a primary key or unique field       |
+                | ModuleNotFoundError: No module named 'app'              | Wrong app name used in the import of admin.py                     |
+                | Model is not visible in the admin panel                 | Model is not registered in admin.py                               |
+                | Student object (1) is shown in the admin panel          | __str__() method is not written in the model                      |
+                | Field needs a default value while adding a new field    | A new column is added to a table that already has data. Give default=... or null=True |
+
+            9. Important Points for Day 8:-
+
+                * A model is a Python class that becomes a database table.
+                * Every model inherits models.Model.
+                * Fields of the class become the columns of the table. Objects become rows.
+                * Models are written in models.py.
+                * The application must be added in INSTALLED_APPS.
+                * Django uses SQLite by default. The file is db.sqlite3.
+                * CharField needs max_length. Use TextField for long text.
+                * primary_key=True (not 0) makes a field the primary key.
+                * If no primary key is given, Django adds an id field automatically.
+                * Use CharField for phone numbers, not IntegerField.
+                * __str__() decides how an object is shown as text.
+                * class Meta with db_table changes the table name.
+                * Default table name is appname_modelname.
+                * makemigrations creates the migration file. migrate creates or changes the table.
+                * Run makemigrations first and migrate second.
+                * Run both commands again after every change in the model.
+                * Migration files are created automatically. Do not edit them.
+                * createsuperuser creates the admin user. Run migrate before it.
+                * admin.site.register(Model) shows the model in the admin panel.
+                * The admin panel URL is http://127.0.0.1:8000/admin/.
+                * null is for the database, blank is for forms and admin.
+
+            10. Quick Revision:-
+
+                | Concept                | Key Point                                              |
+                |------------------------|--------------------------------------------------------|
+                | Model                  | Python class that becomes a database table             |
+                | Field                  | Variable in the model that becomes a column            |
+                | Object                 | One row of the table                                   |
+                | models.Model           | Parent class of every model                            |
+                | CharField              | Short text, max_length is compulsory                   |
+                | EmailField             | Email with format check                                |
+                | IntegerField           | Whole numbers                                          |
+                | primary_key=True       | Makes the field unique identifier                      |
+                | id                     | Automatic primary key given by Django                  |
+                | __str__()              | Text shown for an object                               |
+                | Meta db_table          | Gives a custom table name                              |
+                | db.sqlite3             | Default database file                                  |
+                | Migration              | File that records model changes                        |
+                | makemigrations         | Creates the migration file                             |
+                | migrate                | Creates or changes tables in the database              |
+                | createsuperuser        | Creates admin user                                     |
+                | admin.site.register()  | Shows the model in the admin panel                     |
+                | null vs blank          | Database level vs form level                           |
+
+        Interview Questions On Django Day 8:-
+
+            1. What is a Model in Django?
+                A model is a Python class that defines the structure of a database table. Django creates the table from it.
+
+            2. Where do we write models?
+                In the models.py file of the application.
+
+            3. Which class does every model inherit?
+                Every model inherits models.Model from django.db.
+
+            4. What is the relation between a model and a database table?
+
+                Model class → Table
+                Field → Column
+                Object → Row
+
+            5. What is a Migration?
+                A migration is a Python file that records the changes made in models. Django uses it to create or change tables in the database.
+
+            6. What is the difference between makemigrations and migrate?
+
+                makemigrations → Creates the migration file. It does not change the database.
+                migrate → Applies the migration file and creates or changes the tables in the database.
+
+            7. Which command order is correct?
+                First python manage.py makemigrations, then python manage.py migrate.
+
+            8. What is 0001_initial.py?
+                It is the first migration file created automatically by makemigrations for the application.
+
+            9. What is the default database in Django?
+                SQLite. The database file is db.sqlite3.
+
+            10. Why is max_length required in CharField?
+                It sets the maximum number of characters allowed in the field. Some databases need this limit to create the column.
+
+            11. What is a primary key? What happens if we do not define one?
+                A primary key is a field that identifies each row uniquely. If we do not define one, Django adds an id field automatically.
+
+                Ex:-
+                    roll_no = models.IntegerField(primary_key=True)
+
+            12. What is the use of the __str__() method in a model?
+                It decides how an object is shown as text. For example, the admin panel shows the student name instead of "Student object (1)".
+
+            13. What is the use of class Meta and db_table?
+                class Meta stores extra settings of a model. db_table changes the name of the table in the database.
+
+            14. What is the difference between null and blank?
+
+                null → Allows NULL in the database column.
+                blank → Allows the field to be empty in forms and the admin panel.
+
+            15. How do we show a model in the Django admin panel?
+                We import the model in admin.py and register it.
+
+                Ex:-
+                    admin.site.register(Student)
+
+            16. How do we create an admin user?
+                Using the command python manage.py createsuperuser.
+
+            17. Why should phone numbers be stored in CharField?
+                A phone number is not used for calculation, may start with 0 or +91, and a 10-digit number can be larger than the IntegerField limit in some databases.
+
+            18. What should we do after changing a model?
+                Run python manage.py makemigrations and then python manage.py migrate again.
+
+            ⭐ Quick Revision
+
+                Model → Python class = database table
+                Field → Column, Object → Row
+                CharField → Text with max_length
+                primary_key=True → Unique identifier
+                __str__() → Readable object name
+                Meta db_table → Custom table name
+                makemigrations → Creates migration file
+                migrate → Creates tables in the database
+                createsuperuser → Creates admin user
+                admin.site.register() → Shows model in admin
+                null → Database level, blank → Form level
+
+    -_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-
