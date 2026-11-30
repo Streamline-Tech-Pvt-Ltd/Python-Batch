@@ -1,0 +1,458 @@
+Django Notes & Interview Questions:- 
+
+    Internship Day 40(16/11/26):-
+
+        Django Notes: Day 1 - Introduction to Django and Project Creation:-
+
+            1. Introduction to Django:-
+
+                * Definition: Django is a high-level Python web framework used to develop web applications quickly and efficiently.
+                * Django is written in Python.
+                * It follows the MVT (Model-View-Template) architectural pattern.
+                * Django provides built-in features such as authentication, database management, URL routing, and an admin panel.
+                * Django helps developers create secure, scalable, and maintainable web applications.
+                * Django follows the principle of "Don't Repeat Yourself (DRY)".
+
+                1. What is a Web Framework? :-
+
+                    A web framework is a collection of tools, libraries, and predefined structures used to develop web applications.
+
+                    * It reduces the amount of code developers need to write.
+                    * It provides predefined functions and features.
+                    * It helps manage requests, responses, URLs, and databases.
+
+                2. Why Do We Use Django? :-
+
+                    * Django reduces development time.
+                    * It provides built-in security features.
+                    * It supports database operations.
+                    * It provides an inbuilt admin panel.
+                    * It helps develop dynamic websites.
+                    * It supports reusable applications.
+                    * It provides proper project structure.
+
+                3. Features of Django:-
+
+                    1. Fast Development:
+                        Django provides built-in tools that help developers develop applications quickly.
+
+                    2. Security:
+                        Django provides protection against common security issues such as SQL injection, CSRF, and XSS.
+
+                    3. ORM (Object Relational Mapping):
+                        Django ORM allows developers to interact with databases using Python code instead of writing SQL queries manually.
+
+                    4. Admin Panel:
+                        Django provides a built-in admin panel to manage application data.
+
+                    5. Scalability:
+                        Django can be used to develop applications that handle large amounts of data and traffic.
+
+                    6. Reusability:
+                        Django allows developers to create reusable applications that can be used in different projects.
+
+                    7. Open Source:
+                        Django is free and open-source software.
+
+                4. Important Points About Django:-
+
+                    * Django is a Python-based web framework.
+                    * Django follows the MVT architecture.
+                    * Django uses Python as its programming language.
+                    * Django supports databases such as SQLite, MySQL, and PostgreSQL.
+                    * Django provides an inbuilt development server.
+                    * Django uses URLs to connect user requests with views.
+                    * Django uses templates to display dynamic HTML pages.
+                    * Django provides an inbuilt authentication system.
+                    * Django follows the DRY (Don't Repeat Yourself) principle.
+
+            2. Prerequisites of Django:-
+
+                Before starting Django, we should have basic knowledge of the following:
+
+                1. Python:
+                    Basic knowledge of Python is required because Django is built using Python.
+
+                2. HTML:
+                    HTML is used to create the structure of web pages.
+
+                3. CSS:
+                    CSS is used to design and style web pages.
+
+                4. JavaScript:
+                    JavaScript is used to add interactive features to web pages.
+
+                5. SQL and Database:
+                    Basic database knowledge is useful for storing and managing application data.
+
+                6. Python Virtual Environment:
+                    Knowledge of virtual environments is useful for managing project dependencies separately.
+
+            3. Django MVT Architecture:-
+
+                Django follows the MVT (Model-View-Template) architectural pattern.
+
+                1. Model:
+                    Model is responsible for handling database-related operations.
+
+                    * It defines the structure of database tables.
+                    * It manages data using Django ORM.
+
+                2. View:
+                    View is responsible for handling user requests and returning responses.
+
+                    * It contains the application logic.
+                    * It receives requests from users.
+                    * It communicates with models and templates.
+
+                3. Template:
+                    Template is responsible for displaying the user interface.
+
+                    * It contains HTML code.
+                    * It displays dynamic data received from views.
+                    * It helps create the frontend of a web application.
+
+                Example of MVT Flow:
+
+                    User Request
+                         |
+                         v
+                        URL
+                         |
+                         v
+                        View
+                         |
+                    -------------
+                    |           |
+                    v           v
+                  Model      Template
+                    |           |
+                    v           v
+                 Database    HTML Page
+                                |
+                                v
+                            User Response
+
+                Here:
+                    * Model handles database operations.
+                    * View handles application logic.
+                    * Template handles the presentation of data.
+
+            4. Difference Between Django and Flask:-
+
+                | Feature       | Django                         | Flask                         |
+                |---------------|--------------------------------|-------------------------------|
+                | Type          | Full-stack framework           | Micro framework               |
+                | Language      | Python                         | Python                        |
+                | Structure     | Predefined project structure   | Flexible structure            |
+                | Admin Panel   | Built-in admin panel           | Not available by default      |
+                | ORM           | Built-in ORM                   | Requires external libraries   |
+                | Development   | Suitable for large applications| Suitable for small applications|
+
+            5. Installing Django:-
+
+                Django can be installed using the pip package manager.
+
+                1. Check Python Version:-
+
+                    Command:
+                        python --version
+
+                    Output:
+                        Python 3.x.x
+
+                2. Check pip Version:-
+
+                    Command:
+                        pip --version
+
+                3. Create a Virtual Environment:-
+
+                    Command:
+                        python -m venv venv
+
+                    Here:
+                        * python is used to execute Python.
+                        * -m is used to run a Python module.
+                        * venv is the module used to create a virtual environment.
+                        * The second venv is the name of the virtual environment folder.
+
+                4. Activate Virtual Environment:-
+
+                    For Windows (Command Prompt):
+
+                        venv\Scripts\activate
+
+                    For Windows (PowerShell):
+
+                        .\venv\Scripts\Activate.ps1
+
+                    After activation, the environment name appears in the terminal.
+
+                    Example:
+                        (venv) C:\Django_Project>
+
+                5. Install Django:-
+
+                    Command:
+                        pip install django
+
+                    This command installs Django and its required dependencies.
+
+                6. Check Django Version:-
+
+                    Command:
+                        django-admin --version
+
+                    Output:
+                        5.x.x
+
+                    Note:
+                        The version number may differ depending on the installed Django version.
+
+            6. Creating a Django Project Step by Step:-
+
+                Step 1: Create a Project Folder:-
+
+                    Create a folder where you want to store your Django project.
+
+                    Example:
+                        Django_Project
+
+                Step 2: Open the Project Folder:-
+
+                    Open the folder in VS Code.
+
+                    Open the terminal using:
+
+                        Terminal → New Terminal
+
+                Step 3: Create a Virtual Environment:-
+
+                    Command:
+                        python -m venv venv
+
+                Step 4: Activate Virtual Environment:-
+
+                    Command:
+                        venv\Scripts\activate
+
+                Step 5: Install Django:-
+
+                    Command:
+                        pip install django
+
+                Step 6: Create a Django Project:-
+
+                    Command:
+                        django-admin startproject myproject
+
+                    Here:
+                        * django-admin is the Django command-line utility.
+                        * startproject is used to create a new Django project.
+                        * myproject is the name of the project.
+
+                Step 7: Open the Project Directory:-
+
+                    Command:
+                        cd myproject
+
+                Step 8: Run the Django Development Server:-
+
+                    Command:
+                        python manage.py runserver
+
+                    Output:
+                        Starting development server at http://127.0.0.1:8000/
+
+                    Open the following URL in your browser:
+
+                        http://127.0.0.1:8000/
+
+                    You will see the default Django welcome page.
+
+                Step 9: Stop the Development Server:-
+
+                    Press:
+
+                        CTRL + C
+
+                    This stops the running development server.
+
+            7. Django Project Structure:-
+
+                After creating a Django project, the folder structure looks like this:
+
+                    myproject/
+                    |
+                    |-- manage.py
+                    |
+                    |-- myproject/
+                        |
+                        |-- __init__.py
+                        |-- settings.py
+                        |-- urls.py
+                        |-- asgi.py
+                        |-- wsgi.py
+
+                Explanation of Files:-
+
+                1. manage.py:
+                    * It is a command-line utility used to interact with a Django project.
+                    * It is used to run the development server, create applications, perform migrations, etc.
+
+                2. __init__.py:
+                    * It indicates that the directory should be treated as a Python package.
+
+                3. settings.py:
+                    * It contains the configuration settings of the Django project.
+                    * It manages installed applications, database settings, middleware, templates, and other configurations.
+
+                4. urls.py:
+                    * It contains URL patterns for the project.
+                    * It connects URLs with their respective views.
+
+                5. asgi.py:
+                    * It is used as an entry point for ASGI-compatible web servers.
+                    * It supports asynchronous communication.
+
+                6. wsgi.py:
+                    * It is used as an entry point for WSGI-compatible web servers.
+                    * It is commonly used for deploying Django applications.
+
+            8. Important Django Commands:-
+
+                | Command                              | Purpose                                  |
+                |--------------------------------------|------------------------------------------|
+                | python --version                     | Checks Python version                    |
+                | pip --version                        | Checks pip version                       |
+                | python -m venv venv                  | Creates virtual environment              |
+                | venv\Scripts\activate                | Activates virtual environment            |
+                | pip install django                   | Installs Django                          |
+                | django-admin --version               | Checks Django version                    |
+                | django-admin startproject myproject | Creates a Django project                 |
+                | cd myproject                         | Changes directory                        |
+                | python manage.py runserver            | Starts development server                |
+                | python manage.py startapp appname     | Creates a Django application             |
+                | python manage.py migrate              | Applies database migrations              |
+
+            9. Important Points for Day 1:-
+
+                * Django is a high-level Python web framework.
+                * Django is used to develop dynamic web applications.
+                * Django follows the MVT architectural pattern.
+                * MVT stands for Model, View, and Template.
+                * Model handles database operations.
+                * View handles application logic and requests.
+                * Template handles the presentation of data.
+                * Django follows the DRY principle.
+                * Django provides an inbuilt admin panel.
+                * Django ORM is used to interact with databases.
+                * pip is used to install Django.
+                * Virtual environments help manage project dependencies.
+                * django-admin startproject is used to create a Django project.
+                * manage.py is used to execute project-related commands.
+                * settings.py contains project configuration.
+                * urls.py contains URL patterns.
+                * runserver starts the development server.
+                * The default development server runs on http://127.0.0.1:8000/.
+
+            10. Quick Revision:-
+
+                | Concept             | Key Point                                  |
+                |---------------------|--------------------------------------------|
+                | Django              | Python-based web framework                 |
+                | Framework           | Collection of tools and libraries          |
+                | MVT                 | Model, View, Template                      |
+                | Model               | Handles database operations                |
+                | View                | Handles application logic                  |
+                | Template            | Displays the user interface                |
+                | ORM                 | Connects Python code with databases        |
+                | pip                 | Python package installer                   |
+                | Virtual Environment | Manages project dependencies separately    |
+                | django-admin        | Django command-line utility                |
+                | startproject        | Creates a Django project                   |
+                | manage.py           | Manages Django project commands            |
+                | settings.py         | Project configuration                      |
+                | urls.py             | Defines URL patterns                       |
+                | runserver           | Starts the development server              |
+
+        Interview Questions On Django Day 1:-
+
+            1. What is Django?
+                Django is a high-level Python web framework used to develop secure and dynamic web applications quickly.
+
+            2. Why do we use Django?
+                Django reduces development time and provides built-in features such as authentication, database management, and an admin panel.
+
+            3. Which programming language is used in Django?
+                Python is used in Django.
+
+            4. What is a Web Framework?
+                A web framework is a collection of tools and libraries used to develop web applications.
+
+            5. What is MVT Architecture?
+                MVT stands for Model, View, and Template. It is the architectural pattern followed by Django.
+
+            6. What is the Model in Django?
+                Model is responsible for handling database-related operations.
+
+            7. What is the View in Django?
+                View handles user requests, application logic, and responses.
+
+            8. What is the Template in Django?
+                Template is responsible for displaying the user interface using HTML.
+
+            9. What is Django ORM?
+                Django ORM (Object Relational Mapping) allows developers to interact with databases using Python code.
+
+            10. What is pip?
+                pip is a Python package manager used to install and manage Python packages.
+
+            11. Why do we use a Virtual Environment?
+                A virtual environment helps manage project dependencies separately from other Python projects.
+
+            12. Which command is used to install Django?
+                pip install django
+
+            13. Which command is used to create a Django project?
+                django-admin startproject projectname
+
+            14. What is manage.py?
+                manage.py is a command-line utility used to perform different operations on a Django project.
+
+            15. What is settings.py?
+                settings.py contains the configuration settings of a Django project.
+
+            16. What is urls.py?
+                urls.py contains URL patterns used to connect URLs with their respective views.
+
+            17. Which command is used to run a Django project?
+                python manage.py runserver
+
+            18. What is the default port of the Django development server?
+                The default port is 8000.
+
+            19. What is the difference between a Django Project and a Django Application?
+
+                Project → The complete web application containing configurations and multiple applications.
+
+                Application → A specific module responsible for performing a particular task within a project.
+
+            20. Is Django free and open-source?
+                Yes. Django is free and open-source software.
+
+            ⭐ Quick Revision
+
+                Django → Python-based web framework
+                MVT → Model, View, Template
+                ORM → Database interaction using Python
+                pip → Installs Python packages
+                venv → Creates virtual environment
+                startproject → Creates Django project
+                manage.py → Manages project commands
+                settings.py → Project configuration
+                urls.py → URL routing
+                runserver → Starts development server
+
+    -_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-
