@@ -2571,3 +2571,536 @@ Django Notes & Interview Questions:-
                 Helper function → Reusable code, not linked to a URL
 
     -_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-
+
+    Internship Day 47(26/11/26):-
+
+        Django Notes: Day 7 - POST Method, CSRF Token and Next/Previous User Navigation:-
+
+            1. Introduction to the Topic:-
+
+                * In Day 6 we showed all users together. In Day 7 we show only ONE user at a time and move to the next or previous user using buttons.
+                * To do this we learned the POST method, the {% csrf_token %} tag, a hidden form field, and calling a single-record REST API endpoint.
+                * We also used Bootstrap (for design) and jQuery (to show and hide the address details).
+
+                1. What is the POST Method? :-
+
+                    * POST is an HTTP method used to send data from the browser to the server.
+                    * In POST, data is sent inside the body of the request, not in the URL.
+                    * HTML forms use POST by writing method="post".
+                    * In Django, POST data is read using request.POST.
+
+                    Syntax:
+                        request.POST.get('key')
+
+                    Here:
+                        * request.POST is a dictionary-like object that stores the form data.
+                        * get('key') returns the value of the field. If the key is not present, it returns None.
+                        * The key is the name attribute of the HTML input.
+
+                2. What is CSRF? :-
+
+                    * CSRF (Cross Site Request Forgery) is an attack where a harmful website tricks the user's browser into sending an unwanted request to another website.
+                    * Django protects every POST form with a secret token.
+                    * The server accepts the POST request only if the correct token is sent.
+                    * The token is added to the form using {% csrf_token %}.
+                    * It works because CsrfViewMiddleware is present in MIDDLEWARE of settings.py by default.
+
+                    Example:
+                        <form method="post" action="">
+                            {% csrf_token %}
+                        </form>
+
+                    Here:
+                        * {% csrf_token %} creates a hidden input field named csrfmiddlewaretoken with a secret value.
+                        * If it is missing in a POST form, Django shows 403 Forbidden (CSRF verification failed).
+                        * It is needed only for POST forms. It is not needed for GET forms.
+
+                3. How Next / Previous Navigation Works:-
+
+                    The browser does not remember which user is on the screen after the page is loaded again. So the current user id is stored in a hidden field and sent with the form.
+
+                    Flow:
+
+                        Open page (GET)
+                             |
+                             v
+                        counter = 1  --->  API /users/1  --->  Page shows User 1
+                             |
+                        Click Next Button
+                             |
+                             v
+                        Form sends POST data: useridcounter = 1, btnNext = Next
+                             |
+                             v
+                        View: counter = 1 + 1 = 2  --->  API /users/2  --->  Page shows User 2
+
+                    Here:
+                        * The first time, the page is opened with a GET request, so counter starts from 1.
+                        * After that, every button click sends a POST request.
+                        * The hidden field useridcounter tells the view which user is currently shown.
+                        * The view changes the counter and calls the API again for the new user.
+
+            2. Calling the Single User API:-
+
+                The Fake Store API gives one user when we add the user id after /users/.
+
+                    URL format : https://fakestoreapi.com/users/{id}
+                    Example    : https://fakestoreapi.com/users/1
+
+                Sample structure of the JSON data (simplified, values may differ):
+
+                    {
+                        "id": 1,
+                        "email": "john@gmail.com",
+                        "username": "johnd",
+                        "name": {
+                            "firstname": "john",
+                            "lastname": "doe"
+                        },
+                        "address": {
+                            "city": "kilcoole",
+                            "street": "new road",
+                            "number": 7682,
+                            "zipcode": "12926-3874",
+                            "geolocation": {
+                                "lat": "-37.3159",
+                                "long": "81.1496"
+                            }
+                        },
+                        "phone": "1-570-236-7033"
+                    }
+
+                Here:
+                    * /users gives a list of dictionaries (many users). /users/1 gives a single dictionary (one user).
+                    * So in the template we do not need a for loop. We read the values directly, such as {{ user.email }}.
+                    * The Fake Store API has 10 users, so valid ids are 1 to 10.
+
+                1. Helper Function with a Parameter:-
+
+                    File: task_app/views.py
+
+                        import requests
+                        from django.shortcuts import render
+
+                        def CallRestAPI2(userid):
+                            BASE_URL = 'https://fakestoreapi.com'
+                            response = requests.get(f"{BASE_URL}/users/{userid}")
+                            return response
+
+                    Here:
+                        * userid is a parameter. It receives the id of the user we want.
+                        * f"{BASE_URL}/users/{userid}" is an f-string. It places the values of the variables inside the text.
+                          For userid = 3 the URL becomes https://fakestoreapi.com/users/3.
+                        * requests.get() sends the GET request and the function returns the response object.
+                        * This helper does not need the request object, so only userid is passed.
+
+            3. Steps to Create the Next / Previous Page:-
+
+                Step 1: Write the helper function CallRestAPI2(userid) in views.py.
+
+                Step 2: Write the view Load_users() that handles GET and POST requests.
+
+                Step 3: Create the HTML file load_user.html inside task_app/templates/.
+
+                Step 4: In the template, create a form with method="post" and add {% csrf_token %}.
+
+                Step 5: Add a hidden input that stores the current user id.
+
+                Step 6: Add two submit buttons with different name attributes (btnNext and btnPrevious).
+
+                Step 7: Add the URL pattern in task_app/urls.py.
+
+                Step 8: Run the server and open the URL.
+
+            4. The View Load_users:-
+
+                File: task_app/views.py
+
+                    def Load_users(request):
+                        if request.method == "POST":
+                            counter = int(request.POST.get('useridcounter') or 1)
+                            if request.POST.get("btnNext"):
+                                counter += 1
+                                if counter >= 11:
+                                    counter = 1
+
+                            elif request.POST.get("btnPrevious"):
+                                counter -= 1
+                                if counter <= 0:
+                                    counter = 1
+                        else:
+                            counter = 1
+                        templateFileName = 'load_user.html'
+                        response = CallRestAPI2(counter)
+                        image = 'https://i.pravatar.cc'
+                        context = {"user": response.json(), "image": image}
+                        return render(request, templateFileName, context)
+
+                Here:
+                    * request.method == "POST" checks whether the form was submitted.
+                    * request.POST.get('useridcounter') reads the hidden field value. It comes as a string, so int() converts it into a number.
+                    * "or 1" gives the value 1 when the field is missing or empty. Without it, int(None) gives an error.
+                    * request.POST.get("btnNext") is not None only when the Next button was clicked. Only the clicked submit button sends its name and value.
+                    * counter += 1 moves to the next user. If the counter reaches 11 (there are only 10 users), it goes back to 1.
+                    * counter -= 1 moves to the previous user. If the counter becomes 0 or less, it stays at 1.
+                    * else (GET request) runs when the page is opened for the first time, so counter = 1.
+                    * CallRestAPI2(counter) gets the data of that user from the API.
+                    * response.json() converts the JSON data into a Python dictionary.
+                    * context sends the user dictionary and the image URL to the template.
+
+                How the counter changes:
+
+                    | Action                   | Request | counter           | User Shown |
+                    |--------------------------|---------|-------------------|------------|
+                    | Open the page first time | GET     | 1                 | User 1     |
+                    | Click Next on User 1     | POST    | 2                 | User 2     |
+                    | Click Next on User 10    | POST    | 11, reset to 1    | User 1     |
+                    | Click Previous on User 3 | POST    | 2                 | User 2     |
+                    | Click Previous on User 1 | POST    | 0, reset to 1     | User 1     |
+
+                File: task_app/urls.py
+
+                    path('load_users/', views.Load_users, name='load_users'),
+
+            5. Bootstrap and jQuery:-
+
+                1. What is Bootstrap? :-
+
+                    Bootstrap is a free CSS framework. It gives ready-made classes for layout, cards, buttons and forms, so we do not need to write our own CSS.
+
+                    * We add it using a CDN link. A CDN (Content Delivery Network) loads the file from the internet, so nothing needs to be downloaded.
+                    * The <link> tag loads the Bootstrap CSS file.
+                    * The <script> tag loads the Bootstrap JavaScript file.
+                    * integrity checks that the file is not changed. crossorigin="anonymous" is required along with it.
+                    * Internet is needed to load Bootstrap and jQuery.
+
+                    Bootstrap classes used in this template:
+
+                    | Class                      | Purpose                                         |
+                    |----------------------------|-------------------------------------------------|
+                    | container-fluid            | Full-width container                            |
+                    | row                        | Creates a row of the 12-column grid             |
+                    | col-6                      | Takes 6 of 12 columns (half of the width)       |
+                    | card                       | Creates a card box                              |
+                    | card-header                | Top part of the card                            |
+                    | card-body                  | Main part of the card                           |
+                    | card-footer                | Bottom part of the card                         |
+                    | card-img-top               | Image placed on the top of the card             |
+                    | w-75, w-50                 | Width 75 percent, width 50 percent              |
+                    | p-2                        | Padding (inner space)                           |
+                    | btn btn-danger btn-sm      | Small red button                                |
+                    | form-check-input           | Styles the checkbox                             |
+
+                2. What is jQuery? :-
+
+                    jQuery is a JavaScript library that makes it easy to select HTML elements and change them. It is loaded using a CDN <script> tag.
+
+                    * $("#id") selects an element by its id.
+                    * .text() reads or changes the text of an element.
+                    * .toggle() shows the element if it is hidden and hides it if it is visible.
+
+            6. The Template load_user.html:-
+
+                File: task_app/templates/load_user.html
+
+                    <!doctype html>
+                    <html lang="en">
+                      <head>
+                        <meta charset="UTF-8" />
+                        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+                        <title>Document</title>
+                        <link
+                          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+                          rel="stylesheet"
+                          integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
+                          crossorigin="anonymous"
+                        />
+                        <script
+                          src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+                          integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+                          crossorigin="anonymous"
+                        ></script>
+                        <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+                      </head>
+                      <body>
+                        <div class="container-fluid">
+                          <div class="row">
+                            <h2>User Details</h2>
+
+                            <div class="col-6">
+                              <div class="card w-75 p-2">
+                                <div class="card-header" style="height: 300px">
+                                  <p><b>User Name : {{ user.username }}</b></p>
+                                  <img src="{{ image }}/200?img={{ user.id }}" alt="" class="card-img-top" height="200" />
+                                </div>
+
+                                <div class="card-body">
+                                  <dl>
+                                    <dt>Email</dt>
+                                    <dd>{{ user.email }}</dd>
+                                    <dt>First Name</dt>
+                                    <dd>{{ user.name.firstname }}</dd>
+                                    <dt>Last Name</dt>
+                                    <dd>{{ user.name.lastname }}</dd>
+                                    <dt>Phone</dt>
+                                    <dd>{{ user.phone }}</dd>
+                                  </dl>
+                                </div>
+
+                                <div class="card-footer">
+                                  <form method="post" action="">
+                                    {% csrf_token %}
+                                    <!-- Cross Site Request Forgery -->
+                                    <input type="hidden" name="useridcounter" value="{{ user.id }}" />
+
+                                    <button
+                                      value="Next"
+                                      type="submit"
+                                      name="btnNext"
+                                      class="btn btn-danger btn-sm"
+                                    >
+                                      <span class="bi bi-chevron-right"></span>Next User
+                                    </button>
+
+                                    <button
+                                      value="Previous"
+                                      type="submit"
+                                      name="btnPrevious"
+                                      class="btn btn-danger btn-sm"
+                                    >
+                                      <span class="bi bi-chevron-right"></span>Previous User
+                                    </button>
+
+                                    <input
+                                      type="checkbox"
+                                      class="form-check-input"
+                                      id="chkshowhide"
+                                      onclick="toggleAll()"
+                                    />
+                                    <label for="chkshowhide" id="lblshowhide">Show Address Details</label>
+                                  </form>
+                                </div>
+
+                                <div class="col-6">
+                                  <h2>Address Details</h2>
+                                  <div
+                                    class="card w-50 p-2"
+                                    id="AddressDetails-{{ user.id }}"
+                                    style="display: none"
+                                  >
+                                    <div class="card-header" style="height: 100px">
+                                      <p><b>City : {{ user.address.city }}</b></p>
+                                    </div>
+                                    <div class="card-body">
+                                      <dl>
+                                        <dt>Street</dt>
+                                        <dd>{{ user.address.street }}</dd>
+                                        <dt>Street Number</dt>
+                                        <dd>{{ user.address.number }}</dd>
+                                        <dt>Zip Code</dt>
+                                        <dd>{{ user.address.zipcode }}</dd>
+                                        <dt>Geo Location latitude</dt>
+                                        <dd>{{ user.address.geolocation.lat }}</dd>
+                                        <dt>Geo Location Longitude</dt>
+                                        <dd>{{ user.address.geolocation.long }}</dd>
+                                      </dl>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                          <script>
+                            function toggleAll() {
+                              $('div[id*="AddressDetails-"]').toggle();
+
+                              if ($("#lblshowhide").text().trim() == "Hide Address Details")
+                                $("#lblshowhide").text("Show Address Details");
+                              else $("#lblshowhide").text("Hide Address Details");
+                            }
+                          </script>
+                        </div>
+                      </body>
+                    </html>
+
+                Output:
+
+                    URL:
+                        http://127.0.0.1:8000/task_app/load_users/
+
+                    The browser shows the details of User 1 (values come from the API):
+                        User Name : johnd
+                        Email       : john@gmail.com
+                        First Name  : john
+                        Last Name   : doe
+                        Phone       : 1-570-236-7033
+
+                    * Clicking "Next User" shows User 2. Clicking "Previous User" shows the previous user.
+                    * Clicking the checkbox "Show Address Details" shows the address card (city, street, street number, zip code, latitude and longitude). Clicking again hides it.
+
+                Here:
+                    * {{ user.username }} and similar variables read values from the user dictionary. No for loop is needed because it is a single user.
+                    * src="{{ image }}/200?img={{ user.id }}" joins the base image URL with the user id, so every user gets a fixed picture. For User 1 the URL is https://i.pravatar.cc/200?img=1.
+                    * <form method="post" action=""> sends the data using POST. action="" sends it to the same URL.
+                    * {% csrf_token %} adds the security token. It is compulsory in a POST form.
+                    * <input type="hidden" name="useridcounter" value="{{ user.id }}" /> stores the current user id. It is not visible on the page, but it is sent with the form.
+                    * The two buttons have type="submit". They have different name attributes, so the view can find out which button was clicked.
+                    * The checkbox is not used to submit data. It only calls the JavaScript function toggleAll().
+                    * The address card has style="display: none", so it is hidden at first.
+                    * id="AddressDetails-{{ user.id }}" gives an id like AddressDetails-1.
+                    * $('div[id*="AddressDetails-"]') selects every div whose id contains the text AddressDetails-. The *= symbol means "contains".
+                    * .toggle() shows or hides the address card.
+                    * The label text is changed on every click: Show Address Details and Hide Address Details.
+                    * Because the page is loaded again after Next or Previous, the address card becomes hidden again and the checkbox is reset.
+
+                Notes:
+                    * In the class code the image tag was <img src="{{image}}" ...>, which uses only the base URL and does not give a fixed picture for each user. The code above adds /200?img={{ user.id }}, as used in Day 6.
+                    * In the class code the label text was "Hide Address Data" and "Show Adress Details" (spelling mistake). It is changed to a consistent text. .trim() removes extra spaces from the text before comparing.
+                    * The icon classes bi bi-chevron-right come from Bootstrap Icons. Bootstrap Icons CSS is not linked in this template, so the arrow icons are not visible. Either remove the <span> tags or add the Bootstrap Icons CSS link. For the Previous button, bi-chevron-left is the correct icon.
+                    * In this code the address section (col-6) is written inside the first card, so it appears below the footer. To show it beside the user card, close the first card before it and keep it as a separate col-6.
+
+            7. Difference Between Concepts:-
+
+                1. Difference Between GET and POST:-
+
+                    | Feature        | GET                                | POST                                   |
+                    |----------------|------------------------------------|----------------------------------------|
+                    | Purpose        | Get (read) data                    | Send (submit) data                     |
+                    | Data Location  | In the URL (query parameters)      | In the body of the request             |
+                    | Visible in URL | Yes                                | No                                     |
+                    | Django Reads   | request.GET.get('key')             | request.POST.get('key')                |
+                    | csrf_token     | Not needed                         | Compulsory in Django forms             |
+                    | Example Use    | Calculator with ?a=10&b=5 (Day 4)  | Next / Previous buttons form (Day 7)   |
+
+                2. Difference Between CallRestAPI() and CallRestAPI2():-
+
+                    | Feature      | CallRestAPI() (Day 6)             | CallRestAPI2(userid) (Day 7)          |
+                    |--------------|-----------------------------------|---------------------------------------|
+                    | URL Called   | /users                            | /users/{userid}                       |
+                    | Returns      | List of all users                 | Dictionary of one user                |
+                    | Parameter    | request                           | userid                                |
+                    | Template     | Needs a for loop                  | Reads values directly                 |
+
+                3. Difference Between Hidden Input and Normal Input:-
+
+                    | Feature      | Hidden Input                         | Normal Input                     |
+                    |--------------|--------------------------------------|----------------------------------|
+                    | Type         | type="hidden"                        | type="text" and others           |
+                    | Visible      | No                                   | Yes                              |
+                    | Used For     | Sending extra data such as user id   | Taking data from the user        |
+
+            8. Common Errors:-
+
+                | Error                                             | Reason                                                          |
+                |---------------------------------------------------|-----------------------------------------------------------------|
+                | 403 Forbidden (CSRF verification failed)          | {% csrf_token %} is missing inside the POST form                |
+                | NameError: name 'requests' is not defined         | import requests is missing in views.py                          |
+                | ModuleNotFoundError: No module named 'requests'   | requests is not installed (pip install requests)                |
+                | Next and Previous buttons do not work             | Form method is not post or button names do not match the view   |
+                | Page always shows User 1                          | Hidden field useridcounter is missing or has a wrong name       |
+                | JSONDecodeError                                   | API returned empty data, for example the user id is out of range|
+                | Address card does not open                        | jQuery is not loaded or the id AddressDetails- is wrong         |
+                | Arrow icons are not visible                       | Bootstrap Icons CSS is not linked                               |
+                | Page looks plain without design                   | No internet, so the Bootstrap CDN file is not loaded            |
+
+            9. Important Points for Day 7:-
+
+                * POST sends data in the body of the request. GET sends data in the URL.
+                * request.method tells whether the request is GET or POST.
+                * POST data is read using request.POST.get('key').
+                * The key is the name attribute of the HTML input.
+                * Every POST form in Django must have {% csrf_token %}.
+                * CSRF protection is done by CsrfViewMiddleware.
+                * action="" in a form sends the data to the same URL.
+                * A hidden input sends extra data, such as the current user id, without showing it.
+                * Only the clicked submit button sends its name and value, so request.POST.get("btnNext") shows which button was clicked.
+                * Form data comes as a string, so use int() for numbers.
+                * The API endpoint /users/{id} returns one user as a dictionary.
+                * An f-string is used to put a variable inside the API URL.
+                * A single dictionary is read directly in the template, such as {{ user.name.firstname }}.
+                * The first page load is a GET request, so the counter starts from 1.
+                * Bootstrap gives ready-made classes. It is added using a CDN link.
+                * jQuery .toggle() shows or hides an element.
+                * Internet is needed for the API, Bootstrap, jQuery and images.
+
+            10. Quick Revision:-
+
+                | Concept             | Key Point                                              |
+                |---------------------|--------------------------------------------------------|
+                | POST                | Sends data in the request body                         |
+                | request.POST        | Dictionary-like object with form data                  |
+                | request.method      | Gives GET or POST                                      |
+                | CSRF                | Attack that sends unwanted requests from the browser   |
+                | {% csrf_token %}    | Adds a secret token to the POST form                   |
+                | Hidden input        | Sends extra data without showing it                    |
+                | name attribute      | Key used to read the value in the view                 |
+                | btnNext             | Name of the Next button                                |
+                | /users/{id}         | API endpoint for a single user                         |
+                | f-string            | Puts a variable inside text                            |
+                | Bootstrap           | CSS framework with ready-made classes                  |
+                | CDN                 | Loads library files from the internet                  |
+                | jQuery toggle()     | Shows or hides an element                              |
+                | display: none       | Hides an element at first                              |
+
+        Interview Questions On Django Day 7:-
+
+            1. What is the POST method?
+                POST is an HTTP method used to send data from the browser to the server. The data is sent in the body of the request and not in the URL.
+
+            2. What is the difference between GET and POST?
+
+                GET → Data is sent in the URL. It is used to read data.
+                POST → Data is sent in the request body. It is used to submit data.
+
+            3. How do we read form data in Django?
+                We use request.POST.get('key'). The key is the name attribute of the input.
+
+                Ex:-
+                    request.POST.get('useridcounter')
+
+            4. What is CSRF?
+                CSRF (Cross Site Request Forgery) is an attack where a harmful website sends an unwanted request to another website using the user's browser.
+
+            5. What is the use of {% csrf_token %}?
+                It adds a secret token to the form. Django checks this token in every POST request to protect the website.
+
+            6. What happens if {% csrf_token %} is missing in a POST form?
+                Django shows the error 403 Forbidden (CSRF verification failed).
+
+            7. Why do we use a hidden input in the form?
+                A hidden input sends extra data, such as the current user id, with the form without showing it on the page.
+
+                Ex:-
+                    <input type="hidden" name="useridcounter" value="{{ user.id }}" />
+
+            8. How does Django know which button was clicked?
+                Each submit button has a different name attribute. Only the clicked button sends its name, so request.POST.get("btnNext") has a value only when the Next button is clicked.
+
+            9. How does the Next and Previous navigation work?
+                The hidden field sends the current user id. The view increases or decreases it, calls the API for the new id, and sends that user to the template.
+
+            10. How do we call the API for one user?
+                We add the user id in the URL using an f-string.
+
+                Ex:-
+                    requests.get(f"https://fakestoreapi.com/users/{userid}")
+
+            11. What is the use of action="" in a form?
+                It sends the form data to the same URL from which the page was opened.
+
+            12. What is Bootstrap and why do we use it?
+                Bootstrap is a CSS framework. It gives ready-made classes for layout, cards and buttons, so we can design pages quickly.
+
+            ⭐ Quick Revision
+
+                POST → Sends data in the request body
+                request.POST.get('key') → Reads form data
+                {% csrf_token %} → Compulsory in POST forms
+                Hidden input → Sends extra data without showing it
+                Button name → Finds which button was clicked
+                /users/{id} → Single user API
+                f-string → Variable inside text
+                Bootstrap → Ready-made CSS classes
+                jQuery toggle() → Show or hide an element
+
+    -_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-
