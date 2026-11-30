@@ -846,4 +846,1728 @@ Django Notes & Interview Questions:-
 
     -_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-
     
-    
+    Internship Day 42 & 43(18/11/26 & 19/11/26):-
+
+        Django Notes: Day 3 & 4 - Views and Templates in Django:-
+
+            1. Introduction to Templates:-
+
+                * Definition: A template is an HTML file used by Django to display the user interface (the web page) in the browser.
+                * Templates are used to show dynamic data (data sent from the view) inside an HTML page.
+                * Templates are the "T" in the MVT (Model-View-Template) architecture.
+                * A view collects the data and a template displays that data.
+                * Django uses its own template system called DTL (Django Template Language).
+
+                1. Why Do We Use Templates? :-
+
+                    * Writing full HTML inside views.py makes the code messy and difficult to maintain.
+                    * Templates separate the Python logic (view) from the design (HTML).
+                    * One template can show different data every time.
+                    * It is easy to change the design without touching the Python code.
+
+                2. What is Django Template Language (DTL)? :-
+
+                    DTL is the special syntax used inside HTML files to display data coming from the view.
+
+                    * {{ variable_name }} is used to display a value from the view.
+                    * The double curly braces are replaced by the real value when the page is shown.
+
+                3. Request Flow with Templates:-
+
+                    Example of View and Template Flow:
+
+                        Browser URL
+                             |
+                             v
+                        Project urls.py
+                             |
+                             v
+                        App urls.py
+                             |
+                             v
+                        View Function  --->  data (dictionary)
+                             |
+                             v
+                        render()  --->  Template (HTML file)
+                             |
+                             v
+                        HttpResponse
+                             |
+                             v
+                        Browser
+
+                    Here:
+                        * The view prepares the data in a dictionary.
+                        * render() sends the data to the template.
+                        * The template displays the data and the final HTML page goes to the browser.
+
+            2. Folder Structure and Settings for Templates:-
+
+                1. Templates Folder:-
+
+                    We create a folder named templates inside the application folder. All HTML files of that application are stored in it.
+
+                    Folder structure:
+
+                        task/
+                        |
+                        |-- manage.py
+                        |
+                        |-- task/
+                        |   |-- __init__.py
+                        |   |-- settings.py
+                        |   |-- urls.py
+                        |   |-- asgi.py
+                        |   |-- wsgi.py
+                        |
+                        |-- task_app/
+                            |-- __init__.py
+                            |-- admin.py
+                            |-- apps.py
+                            |-- models.py
+                            |-- tests.py
+                            |-- urls.py
+                            |-- views.py
+                            |-- migrations/
+                            |-- templates/
+                                |-- home.html
+                                |-- date.html
+
+                    Note:
+                        * The folder name must be exactly templates (small letters).
+                        * The templates folder is NOT created automatically. We create it manually.
+
+                2. TEMPLATES Setting in settings.py:-
+
+                    Django finds templates using the TEMPLATES setting. It is already present in settings.py.
+
+                    File: task/settings.py
+
+                        TEMPLATES = [
+                            {
+                                'BACKEND': 'django.template.backends.django.DjangoTemplates',
+                                'DIRS': [],
+                                'APP_DIRS': True,
+                                'OPTIONS': {
+                                    'context_processors': [
+                                        'django.template.context_processors.request',
+                                        'django.contrib.auth.context_processors.auth',
+                                        'django.contrib.messages.context_processors.messages',
+                                    ],
+                                },
+                            },
+                        ]
+
+                    Here:
+                        * BACKEND tells Django to use the Django Template Language.
+                        * DIRS is a list of extra folders where Django should search for templates.
+                        * APP_DIRS: True tells Django to search for a templates folder inside every registered application.
+                        * Because APP_DIRS is True, task_app/templates/ works without any extra setting.
+                        * The application must be added in INSTALLED_APPS, otherwise its templates folder is not searched.
+
+                3. Project-Level Templates Folder (Optional Method):-
+
+                    We can also create one templates folder in the project directory (next to manage.py) and use it for all applications.
+
+                    File: task/settings.py
+
+                        'DIRS': [BASE_DIR / 'templates'],
+
+                    Here:
+                        * BASE_DIR is the main project folder.
+                        * BASE_DIR / 'templates' points to the templates folder next to manage.py.
+
+                    In these notes we use the application-level templates folder (task_app/templates/).
+
+            3. Steps to Use Views and Templates in Django:-
+
+                Step 1: Create the Project and Application:-
+
+                    Run in terminal:
+
+                    Command:
+                        django-admin startproject task
+
+                    Run in terminal, inside the project directory (where manage.py is present):
+
+                    Command:
+                        python manage.py startapp task_app
+
+                Step 2: Register the Application:-
+
+                    File: task/settings.py
+
+                        INSTALLED_APPS = [
+                            'django.contrib.admin',
+                            'django.contrib.auth',
+                            'django.contrib.contenttypes',
+                            'django.contrib.sessions',
+                            'django.contrib.messages',
+                            'django.contrib.staticfiles',
+                            'task_app',
+                        ]
+
+                Step 3: Create the templates Folder:-
+
+                    Create a folder named templates inside the task_app folder.
+
+                    Path:
+                        task_app/templates/
+
+                Step 4: Create the HTML File:-
+
+                    Create an HTML file inside the templates folder and write the HTML code with template variables.
+
+                    Path:
+                        task_app/templates/home.html
+
+                Step 5: Write the View Using render():-
+
+                    File: task_app/views.py
+
+                        from django.http import HttpResponse
+                        from django.shortcuts import render
+
+                        def home(request):
+                            data = {'Name': 'Anuj Kakad'}
+                            return render(request, 'home.html', data)
+
+                Step 6: Create the Application urls.py:-
+
+                    File: task_app/urls.py (create this file manually)
+
+                        from django.urls import path
+                        from . import views
+
+                        urlpatterns = [
+                            path('home/', views.home, name='home'),
+                        ]
+
+                Step 7: Connect the Application URLs with the Project:-
+
+                    File: task/urls.py
+
+                        from django.contrib import admin
+                        from django.urls import path, include
+
+                        urlpatterns = [
+                            path('admin/', admin.site.urls),
+                            path('task_app/', include('task_app.urls')),
+                        ]
+
+                Step 8: Run the Server and Open the URL:-
+
+                    Run in terminal, inside the project directory:
+
+                    Command:
+                        python manage.py runserver
+
+                    Open in browser:
+                        http://127.0.0.1:8000/task_app/home/
+
+                Summary of the Steps:
+
+                    | Step   | Work to Do                          | File / Location                  |
+                    |--------|-------------------------------------|----------------------------------|
+                    | Step 1 | Create project and application      | Terminal                         |
+                    | Step 2 | Register the application            | task/settings.py                 |
+                    | Step 3 | Create templates folder             | task_app/templates/              |
+                    | Step 4 | Create HTML file                    | task_app/templates/home.html     |
+                    | Step 5 | Write the view with render()        | task_app/views.py                |
+                    | Step 6 | Create the URL pattern              | task_app/urls.py                 |
+                    | Step 7 | Connect app URLs using include()    | task/urls.py                     |
+                    | Step 8 | Run the server and open the URL     | Terminal and Browser             |
+
+            4. The render() Function:-
+
+                render() combines a template with data and returns an HttpResponse object. It is imported from django.shortcuts.
+
+                Syntax:
+                    render(request, template_name, context)
+
+                Example:
+                    return render(request, 'home.html', data)
+
+                Here:
+                    * request is the request object received by the view.
+                    * 'home.html' is the name of the template file. It is written as a string.
+                    * data is the dictionary (context) sent to the template.
+                    * render() reads the template, replaces the variables with real values, and returns the final HTML.
+                    * The third argument is optional. If no data is needed, we can write render(request, 'home.html').
+
+            5. Passing Data from View to Template:-
+
+                We send data from a view to a template using a dictionary. This dictionary is also called context.
+
+                * The dictionary key becomes the variable name in the template.
+                * The dictionary value is the data shown in the template.
+                * Keys are case-sensitive. 'Name' and 'name' are different.
+
+                1. Example 1: Home Page:-
+
+                    File: task_app/views.py
+
+                        def home(request):
+                            data = {
+                                'Name': 'Anuj Kakad',
+                                'Age': 25,
+                                'City': 'Pune',
+                                'Country': 'India',
+                            }
+                            return render(request, 'home.html', data)
+
+                    File: task_app/templates/home.html
+
+                        <!DOCTYPE html>
+                        <html lang="en">
+                        <head>
+                            <meta charset="UTF-8">
+                            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                            <title>Welcome Friends</title>
+                        </head>
+                        <body>
+                            <h1>Welcome to My Home Page</h1>
+
+                            <p>Name: {{ Name }}</p>
+                            <p>Age: {{ Age }}</p>
+                            <p>City: {{ City }}</p>
+                            <p>Country: {{ Country }}</p>
+
+                        </body>
+                        </html>
+
+                    File: task_app/urls.py
+
+                        path('home/', views.home, name='home'),
+
+                    Output:
+
+                        URL:
+                            http://127.0.0.1:8000/task_app/home/
+
+                        The browser shows:
+                            Welcome to My Home Page
+                            Name: Anuj Kakad
+                            Age: 25
+                            City: Pune
+                            Country: India
+
+                    Here:
+                        * data is a dictionary that stores the values to be displayed.
+                        * 'Name', 'Age', 'City' and 'Country' are keys.
+                        * {{ Name }} displays the value of the key 'Name'.
+                        * The variable names in the template must match the dictionary keys exactly.
+                        * <!DOCTYPE html> tells the browser that this is an HTML5 document.
+                        * <title> shows the text on the browser tab.
+
+                2. Example 2: Current Date and Time Page:-
+
+                    File: task_app/views.py
+
+                        from datetime import datetime
+
+                        def date(request):
+                            data = datetime.now()
+                            context = {
+                                'current_date': data,
+                            }
+                            return render(request, 'date.html', context)
+
+                    File: task_app/templates/date.html
+
+                        <!DOCTYPE html>
+                        <html lang="en">
+                        <head>
+                            <meta charset="UTF-8">
+                            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                            <title>Current Date and Time</title>
+                        </head>
+                        <body>
+                            <p>The current date and time is: {{ current_date }}</p>
+                        </body>
+                        </html>
+
+                    File: task_app/urls.py
+
+                        path('date/', views.date, name='date'),
+
+                    Output:
+
+                        URL:
+                            http://127.0.0.1:8000/task_app/date/
+
+                        The browser shows (date and time change on every refresh):
+                            The current date and time is: Nov. 18, 2026, 3:45 p.m.
+
+                    Here:
+                        * datetime is imported from the datetime module of Python.
+                        * datetime.now() returns the current date and time of the computer.
+                        * current_date is the key of the context dictionary.
+                        * {{ current_date }} displays the date and time in the template.
+                        * The display format may differ depending on the project settings.
+                        * Without the line from datetime import datetime, Django shows NameError.
+
+                    Note:
+                        * Here date is only the name of our view function. Avoid using the same name if we also import date from the datetime module.
+
+            6. Template Variables:-
+
+                A template variable is a name written inside {{ }} in an HTML file. Django replaces it with the real value sent from the view.
+
+                Syntax:
+                    {{ variable_name }}
+
+                Example:
+                    <p>City: {{ City }}</p>
+
+                Here:
+                    * City is the key of the dictionary sent from the view.
+                    * If the key is not found, Django shows nothing (an empty value) and does not stop the program.
+                    * Any data type can be sent: string, integer, float, list, dictionary, datetime, etc.
+
+            7. Request Object, GET Method and Query Parameters:-
+
+                1. Request Object:-
+
+                    The request object is created by Django for every browser request and is passed to the view automatically.
+
+                    * request.method gives the method of the request, such as 'GET' or 'POST'.
+                    * request.GET stores the data sent in the URL (query parameters).
+
+                2. GET Method:-
+
+                    The GET method is used to receive data from the server. The data is sent in the URL.
+
+                3. Query Parameters:-
+
+                    Query parameters are the values written in the URL after the question mark (?).
+
+                    Syntax:
+                        URL?key1=value1&key2=value2
+
+                    Example:
+                        http://127.0.0.1:8000/task_app/calculator/?a=10&b=5&message=Add
+
+                    Here:
+                        * ? starts the query parameters.
+                        * & separates one parameter from another.
+                        * a, b and message are keys. 10, 5 and Add are values.
+
+                4. Reading Query Parameters in a View:-
+
+                    Syntax:
+                        request.GET.get('key')
+
+                    Here:
+                        * request.GET is a dictionary-like object that holds the query parameters.
+                        * get('key') returns the value of the key.
+                        * If the key is not present, get() returns None and does not raise an error.
+                        * The value is always received as a string. For calculation we must convert it using int().
+
+            8. Calculator Example Using GET Method:-
+
+                In this example, the view reads two numbers and an operation from the URL and returns the result.
+
+                File: task_app/views.py
+
+                    from django.http import HttpResponse
+
+                    def calculator(request):
+                        message = ''
+                        if (request.method == 'GET'):
+                            if (request.GET.get('message') == 'Add'):
+                                a = int(request.GET.get('a'))
+                                b = int(request.GET.get('b'))
+                                message = a + b
+
+                            elif (request.GET.get('message') == 'Sub'):
+                                a = int(request.GET.get('a'))
+                                b = int(request.GET.get('b'))
+                                message = a - b
+
+                            elif (request.GET.get('message') == 'Mul'):
+                                a = int(request.GET.get('a'))
+                                b = int(request.GET.get('b'))
+                                message = a * b
+
+                            elif (request.GET.get('message') == 'Div'):
+                                a = int(request.GET.get('a'))
+                                b = int(request.GET.get('b'))
+                                message = a / b
+
+                            else:
+                                return HttpResponse("Invalid Operation")
+
+                        return HttpResponse(f"The Result is :- {message}")
+
+                File: task_app/urls.py
+
+                    path('calculator/', views.calculator, name='calculator'),
+
+                Output:
+
+                    | URL (after http://127.0.0.1:8000/task_app/calculator/) | Result on Browser         |
+                    |--------------------------------------------------------|---------------------------|
+                    | ?a=10&b=5&message=Add                                  | The Result is :- 15       |
+                    | ?a=10&b=5&message=Sub                                  | The Result is :- 5        |
+                    | ?a=10&b=5&message=Mul                                  | The Result is :- 50       |
+                    | ?a=10&b=5&message=Div                                  | The Result is :- 2.0      |
+                    | ?a=10&b=5&message=Mod                                  | Invalid Operation         |
+
+                Here:
+                    * message = '' creates an empty variable to store the result.
+                    * request.method == 'GET' checks that the request type is GET.
+                    * request.GET.get('message') reads which operation the user wants (Add, Sub, Mul or Div).
+                    * request.GET.get('a') and request.GET.get('b') read the two numbers as strings.
+                    * int() converts the strings into integers. Without int(), "10" + "5" gives "105".
+                    * a / b always gives a float value, so 10 / 5 gives 2.0.
+                    * else returns "Invalid Operation" when the operation name is not Add, Sub, Mul or Div.
+                    * f"The Result is :- {message}" is an f-string that places the result inside the text.
+                    * HttpResponse sends the final text to the browser.
+
+                Note:
+                    * If a or b is missing from the URL, int(None) gives a TypeError.
+                    * If a or b is not a number, int() gives a ValueError.
+                    * If b is 0 in division, Python gives a ZeroDivisionError.
+
+            9. Difference Between Concepts:-
+
+                1. Difference Between HttpResponse and render():-
+
+                    | Feature      | HttpResponse                      | render()                                  |
+                    |--------------|-----------------------------------|-------------------------------------------|
+                    | Imported From| django.http                       | django.shortcuts                          |
+                    | Returns      | Plain text or HTML written in code| An HTML page created from a template      |
+                    | Uses Template| No                                | Yes                                       |
+                    | Sends Data   | Only text inside the response     | Dictionary (context) to the template      |
+                    | Best For     | Small messages and simple results | Complete web pages                        |
+                    | Example      | HttpResponse("Hello")             | render(request, 'home.html', data)        |
+
+                2. Difference Between App-Level and Project-Level Templates Folder:-
+
+                    | Feature        | App-Level templates            | Project-Level templates              |
+                    |----------------|--------------------------------|--------------------------------------|
+                    | Location       | task_app/templates/            | templates/ next to manage.py         |
+                    | Setting Needed | APP_DIRS: True (default)       | Add BASE_DIR / 'templates' in DIRS   |
+                    | Used For       | Templates of one application   | Templates shared by many applications|
+
+                3. Difference Between View and Template:-
+
+                    | Feature  | View                           | Template                        |
+                    |----------|--------------------------------|---------------------------------|
+                    | Language | Python                         | HTML with DTL                   |
+                    | File     | views.py                       | .html file in templates folder  |
+                    | Work     | Handles request and prepares data | Displays the data            |
+                    | Example  | def home(request):             | <p>Name: {{ Name }}</p>         |
+
+            10. Common Errors:-
+
+                | Error                                          | Reason                                                       |
+                |------------------------------------------------|--------------------------------------------------------------|
+                | TemplateDoesNotExist                           | Wrong folder name, HTML file in wrong place or app not registered |
+                | NameError: name 'render' is not defined        | render is not imported from django.shortcuts                 |
+                | NameError: name 'datetime' is not defined      | from datetime import datetime is missing                     |
+                | Empty value on the page                        | Dictionary key and template variable names do not match      |
+                | 404 Page Not Found                             | URL pattern is missing or the URL is typed wrongly           |
+                | TypeError: int() argument ... 'NoneType'       | a or b is missing in the URL (calculator)                    |
+                | ValueError: invalid literal for int()          | Value of a or b is not a number (calculator)                 |
+                | ZeroDivisionError                              | Second number b is 0 in division (calculator)                |
+
+            11. Important Points for Day 3 & 4:-
+
+                * A template is an HTML file that displays data sent by a view.
+                * Templates are stored in a folder named templates inside the application.
+                * The templates folder must be created manually.
+                * APP_DIRS: True in settings.py lets Django find the templates folder of every registered application.
+                * The application must be added in INSTALLED_APPS.
+                * render() is imported from django.shortcuts.
+                * Syntax of render() is render(request, template_name, context).
+                * context is a dictionary sent from the view to the template.
+                * Dictionary keys become variable names in the template.
+                * {{ variable_name }} displays a value in the template.
+                * Variable names are case-sensitive.
+                * render() returns an HttpResponse object.
+                * request.method gives the request type (GET or POST).
+                * request.GET.get('key') reads a query parameter from the URL.
+                * Query parameter values are always strings. Use int() for calculations.
+                * Query parameters are written after ? in the URL and separated by &.
+                * datetime.now() gives the current date and time.
+                * Final URL = project prefix + app route (for example /task_app/home/).
+
+            12. Quick Revision:-
+
+                | Concept            | Key Point                                           |
+                |--------------------|-----------------------------------------------------|
+                | Template           | HTML file that displays data                        |
+                | templates folder   | Folder inside the app where HTML files are stored   |
+                | DTL                | Django Template Language used inside HTML           |
+                | {{ }}              | Displays a variable in the template                 |
+                | render()           | Combines template and data and returns a response   |
+                | context            | Dictionary sent from view to template               |
+                | APP_DIRS           | Lets Django search templates inside every app       |
+                | DIRS               | Extra template folders (project-level)              |
+                | request.method     | Gives the request type such as GET                  |
+                | request.GET        | Dictionary-like object holding query parameters     |
+                | Query Parameter    | Data in the URL after ?                             |
+                | int()              | Converts string values into integers                |
+                | datetime.now()     | Returns the current date and time                   |
+                | HttpResponse       | Returns plain text or HTML directly                 |
+
+        Interview Questions On Django Day 3 & 4:-
+
+            1. What is a Template in Django?
+                A template is an HTML file used to display the user interface and the data sent from a view.
+
+            2. Why do we use Templates?
+                Templates separate Python logic from HTML design. They make the code cleaner and the design easy to change.
+
+            3. What is Django Template Language (DTL)?
+                DTL is the syntax used inside HTML files to display data from views. Example: {{ Name }}
+
+            4. Where do we store templates in Django?
+                We create a folder named templates inside the application folder and keep HTML files in it.
+
+                Ex:-
+                    task_app/templates/home.html
+
+            5. What is the use of render() in Django?
+                render() combines a template with data and returns an HttpResponse. It is imported from django.shortcuts.
+
+                Ex:-
+                    return render(request, 'home.html', data)
+
+            6. What are the arguments of render()?
+                request → The request object.
+                template_name → The name of the template file.
+                context → The dictionary of data sent to the template (optional).
+
+            7. What is context in Django?
+                Context is the dictionary that is sent from a view to a template.
+
+            8. How do we pass data from a view to a template?
+                We create a dictionary in the view and pass it as the third argument of render().
+
+                Ex:-
+                    data = {'Name': 'Anuj'}
+                    return render(request, 'home.html', data)
+
+            9. How do we display a variable in a template?
+                We write the variable name inside double curly braces.
+
+                Ex:-
+                    <p>{{ Name }}</p>
+
+            10. What is the difference between HttpResponse and render()?
+
+                HttpResponse → Returns plain text or HTML written inside the view.
+                render() → Returns an HTML page created from a template and can send data to it.
+
+            11. What is the use of APP_DIRS in settings.py?
+                When APP_DIRS is True, Django searches for the templates folder inside every registered application.
+
+            12. What is the use of DIRS in the TEMPLATES setting?
+                DIRS stores extra folders where Django should search for templates, such as a project-level templates folder.
+
+            13. Why do we get TemplateDoesNotExist error?
+                The template file is not found. Common reasons are a wrong folder name, a wrong file name, the HTML file in the wrong place, or the app not added in INSTALLED_APPS.
+
+            14. What is request.method?
+                It gives the type of the request, such as 'GET' or 'POST'.
+
+            15. What is request.GET in Django?
+                request.GET is a dictionary-like object that stores the query parameters sent in the URL.
+
+            16. What are Query Parameters?
+                Query parameters are key-value pairs written in the URL after ?, separated by &.
+
+                Ex:-
+                    ?a=10&b=5
+
+            17. Why do we use int() with request.GET.get()?
+                Values received from the URL are always strings. int() converts them into numbers so calculations can be done.
+
+            18. What is the difference between request.GET['a'] and request.GET.get('a')?
+
+                request.GET['a'] → Raises an error if the key 'a' is not present.
+                request.GET.get('a') → Returns None if the key 'a' is not present.
+
+            19. How do we get the current date and time in a view?
+                We import datetime from the datetime module and use datetime.now().
+
+                Ex:-
+                    from datetime import datetime
+                    data = datetime.now()
+
+            20. Are dictionary keys and template variable names case-sensitive?
+                Yes. If the key is 'Name', the template must use {{ Name }} and not {{ name }}.
+
+            ⭐ Quick Revision
+
+                Template → HTML file that displays data
+                templates folder → Created manually inside the app
+                render() → View + Template + Data = HttpResponse
+                context → Dictionary sent to the template
+                {{ }} → Displays a variable
+                APP_DIRS → Finds templates inside apps
+                request.GET.get() → Reads query parameters
+                Query parameters → Written after ? in the URL
+                int() → Converts string to number
+                datetime.now() → Current date and time
+
+    -_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-
+
+    Internship Day 45(24/11/26):-
+
+        Django Notes: Day 5 - Template Tags: if and for:-
+
+            1. Introduction to Template Tags:-
+
+                * Definition: A template tag is a special instruction written inside an HTML template using {% %}. It lets us write logic such as conditions and loops inside HTML.
+                * In Day 3 and 4 we used {{ }} only to display values. Template tags let us decide what to show and repeat HTML for many items.
+                * Template tags are part of the Django Template Language (DTL).
+                * In this day we learned two tags: if and for.
+
+                1. Difference Between {{ }} and {% %}:-
+
+                    | Feature  | {{ }}                       | {% %}                                  |
+                    |----------|-----------------------------|----------------------------------------|
+                    | Name     | Template variable           | Template tag                           |
+                    | Purpose  | Displays a value            | Runs logic such as condition or loop   |
+                    | Example  | {{ data.name }}             | {% if data.age > 18 %}                 |
+                    | Closing  | Not needed                  | Needed for if and for (endif, endfor)  |
+
+                2. Steps to Use Template Tags:-
+
+                    * Step 1: Create the view and send data using a dictionary.
+                    * Step 2: Create the HTML file inside task_app/templates/.
+                    * Step 3: Use {% if %} or {% for %} in the HTML file.
+                    * Step 4: Add a URL pattern in task_app/urls.py.
+                    * Step 5: Run the server and open the URL.
+
+                    Note:
+                        The URL patterns are not shown in the given code, so they are added in this note.
+
+                        File: task_app/urls.py
+
+                            path('ifdemo/', views.ifdemo, name='ifdemo'),
+                            path('fordemo/', views.fordemo, name='fordemo'),
+
+            2. The if Tag:-
+
+                The if tag is used to show some HTML only when a condition is true.
+
+                Syntax:
+                    {% if condition %}
+                        statements
+                    {% elif condition %}
+                        statements
+                    {% else %}
+                        statements
+                    {% endif %}
+
+                Here:
+                    * {% if %} starts the condition.
+                    * {% elif %} checks another condition (optional).
+                    * {% else %} runs when no condition is true (optional).
+                    * {% endif %} is compulsory. It closes the if tag.
+
+                1. Operators Used in the if Tag:-
+
+                    | Type       | Operators                  | Example                       |
+                    |------------|----------------------------|-------------------------------|
+                    | Comparison | ==, !=, >, <, >=, <=       | {% if data.age > 18 %}        |
+                    | Logical    | and, or, not               | {% if a > 5 and b > 5 %}      |
+                    | Membership | in, not in                 | {% if 'a' in data.name %}     |
+
+                    Note:
+                        Always keep spaces around the operator. Write data.age > 18 and not data.age>18.
+
+                2. Example: Nested if with Dictionary Data:-
+
+                    File: task_app/views.py
+
+                        from django.shortcuts import render
+
+                        def ifdemo(request):
+                            Data = {
+                                'id': 101,
+                                'name': 'urmila',
+                                'age': 21,
+                                'mob_no': 9822667175,
+                                'is_user': False
+                            }
+                            templatefilename = 'ifdemo.html'
+                            dict1 = {'data': Data}
+                            return render(request, templatefilename, dict1)
+
+                    File: task_app/templates/ifdemo.html
+
+                        <!DOCTYPE html>
+                        <html>
+                        <head>
+                            <title>If Demo</title>
+                        </head>
+                        <body>
+
+                            <div>
+                                {% if data.age > 18 %}
+                                    <h2> eligible for login </h2>
+
+                                    {% if data.age > 20 %}
+                                        <h1>user age is greater than 20 </h1>
+                                    {% else %}
+                                        <h1> age is less than 20</h1>
+                                    {% endif %}
+
+                                {% else %}
+                                    <h2>user is not eligible</h2>
+                                {% endif %}
+                            </div>
+                        </body>
+                        </html>
+
+                    Output:
+
+                        URL:
+                            http://127.0.0.1:8000/task_app/ifdemo/
+
+                        The browser shows:
+                            eligible for login
+                            user age is greater than 20
+
+                    Here:
+                        * Data is a dictionary that stores the details of one user.
+                        * dict1 = {'data': Data} sends the whole dictionary to the template under the key 'data'.
+                        * In the template, we use dot (.) to read a value from the dictionary. data.age gives 21 and data.name gives 'urmila'.
+                        * The first if checks data.age > 18. It is true (21 > 18), so "eligible for login" is shown.
+                        * Inside it, a second if (nested if) checks data.age > 20. It is true (21 > 20), so "user age is greater than 20" is shown.
+                        * If the age is 18 or less, the outer else runs and shows "user is not eligible".
+                        * If the age is 19 or 20, the inner else runs and shows "age is less than 20". For age 20 the correct meaning is "20 or less".
+                        * Every {% if %} has its own {% endif %}. A nested if needs its own endif.
+                        * templatefilename stores the HTML file name, so render() stays clean.
+
+                3. Example: Comparing a String Value:-
+
+                    Example:
+                        {% if data.name == "urmila" %}
+                            <h1>{{ data.name }} user is valid</h1>
+                        {% else %}
+                            <h1>{{ data.name }} user is not valid</h1>
+                        {% endif %}
+
+                    Here:
+                        * == compares the name with the text "urmila".
+                        * In the class code this block was written with "urmil", so it shows "user is not valid" because "urmila" is not equal to "urmil".
+                        * Text in a condition must be written inside quotes.
+
+                4. Important: Commenting Template Code:-
+
+                    * In the class code, the if block was kept inside <!-- --> (HTML comment).
+                    * An HTML comment only hides the output in the browser. Django still runs the {% if %} tag, and the result stays in the page source.
+                    * To really stop Django from running template code, use a DTL comment.
+
+                    Syntax:
+                        {# single line comment #}
+
+                        {% comment %}
+                            many lines
+                        {% endcomment %}
+
+            3. The for Tag:-
+
+                The for tag is used to repeat HTML for every item of a list. It is very useful to show records in a table.
+
+                Syntax:
+                    {% for item in list_name %}
+                        statements using {{ item }}
+                    {% endfor %}
+
+                Here:
+                    * {% for %} starts the loop.
+                    * item is a variable that holds one element in every round.
+                    * list_name is the list sent from the view.
+                    * {% endfor %} is compulsory. It closes the loop.
+
+                1. Example: Showing a List of Dictionaries in a Table:-
+
+                    File: task_app/views.py
+
+                        def fordemo(request):
+                            Products = [
+                                {'id': 101, "prod_name": "shirt", "price": 500, "quantity": 5},
+                                {'id': 102, "prod_name": "shorts", "price": 1000, "quantity": 2},
+                                {'id': 103, "prod_name": "jeans", "price": 700, "quantity": 1},
+                                {'id': 104, "prod_name": "hat", "price": 200, "quantity": 4},
+                                {'id': 105, "prod_name": "formal shirt", "price": 400, "quantity": 10},
+                            ]
+                            templatefilename = 'fordemo.html'
+                            dict1 = {'products': Products}
+                            return render(request, templatefilename, dict1)
+
+                    File: task_app/templates/fordemo.html
+
+                        <html>
+                            <head>
+                                <style>
+                                    .body{
+                                        background-color: black;
+                                    }
+                                    .demo{
+                                        background-color : beige;
+                                        border-collapse: collapse;
+                                    }
+                                    #name{
+                                        background-color: rgb(248, 246, 250);
+                                        border: 2px solid black;
+                                    }
+                                    th,td{
+                                        border: 2px solid black;
+                                    }
+                                </style>
+                            </head>
+                            <body>
+                                <table class='demo'>
+                                    <tr id='name'>
+                                        <th>ID</th>
+                                        <th>Product_name</th>
+                                        <th>Price</th>
+                                        <th>Quantity</th>
+                                    </tr>
+
+                                    {% for i in products %}
+                                    <tr>
+                                        <td>{{i.id}}</td>
+                                        <td>{{i.prod_name}}</td>
+                                        <td>{{i.price}}</td>
+                                        <td>{{i.quantity}}</td>
+                                    </tr>
+                                    {% endfor %}
+
+                                </table>
+                            </body>
+                        </html>
+
+                    Output:
+
+                        URL:
+                            http://127.0.0.1:8000/task_app/fordemo/
+
+                        The browser shows a table:
+
+                            | ID  | Product_name | Price | Quantity |
+                            |-----|--------------|-------|----------|
+                            | 101 | shirt        | 500   | 5        |
+                            | 102 | shorts       | 1000  | 2        |
+                            | 103 | jeans        | 700   | 1        |
+                            | 104 | hat          | 200   | 4        |
+                            | 105 | formal shirt | 400   | 10       |
+
+                    Here:
+                        * Products is a list. Each item of the list is a dictionary (one product).
+                        * dict1 = {'products': Products} sends the list to the template under the key 'products'.
+                        * {% for i in products %} takes one product at a time. In every round, i is one dictionary.
+                        * {{ i.id }}, {{ i.prod_name }}, {{ i.price }} and {{ i.quantity }} read the values from that dictionary using dot (.).
+                        * The <tr> row is inside the loop, so one table row is created for every product. 5 products give 5 rows.
+                        * The heading row (<th>) is outside the loop, so it is shown only once.
+                        * The CSS code only decorates the table. .demo is a class selector, #name is an id selector, and th,td gives a border to all headings and cells.
+                        * .body is a class selector, so it does not style the <body> tag. To style the body, write body { } without a dot.
+
+                2. How the for Loop Works:-
+
+                    Example of Loop Flow:
+
+                        products list
+                             |
+                             v
+                        Round 1: i = shirt dictionary   --->  Row 1
+                        Round 2: i = shorts dictionary  --->  Row 2
+                        Round 3: i = jeans dictionary   --->  Row 3
+                        Round 4: i = hat dictionary     --->  Row 4
+                        Round 5: i = formal shirt dict  --->  Row 5
+                             |
+                             v
+                        {% endfor %}  (loop ends)
+
+            4. Difference Between Concepts:-
+
+                1. Difference Between if Tag and for Tag:-
+
+                    | Feature      | if Tag                          | for Tag                               |
+                    |--------------|---------------------------------|---------------------------------------|
+                    | Purpose      | Shows HTML based on a condition | Repeats HTML for every item in a list |
+                    | Start        | {% if condition %}              | {% for item in list %}                |
+                    | End          | {% endif %}                     | {% endfor %}                          |
+                    | Used With    | Dictionary values, numbers      | Lists and other collections           |
+                    | Example Use  | Check age or login status       | Show products or students in a table  |
+
+                2. Difference Between Dictionary and List of Dictionaries in Templates:-
+
+                    | Feature       | Dictionary (ifdemo)         | List of Dictionaries (fordemo)     |
+                    |---------------|-----------------------------|------------------------------------|
+                    | Data          | One record                  | Many records                       |
+                    | Sent As       | {'data': Data}              | {'products': Products}             |
+                    | Read Using    | {{ data.name }} directly    | for loop then {{ i.prod_name }}    |
+                    | Used Tag      | if (for decisions)          | for (for repeating)                |
+
+            5. Common Errors:-
+
+                | Error                                       | Reason                                                  |
+                |---------------------------------------------|---------------------------------------------------------|
+                | TemplateSyntaxError: Unclosed tag           | {% endif %} or {% endfor %} is missing                  |
+                | TemplateSyntaxError: Invalid block tag      | Wrong tag name or wrong closing tag                     |
+                | TemplateSyntaxError: Could not parse        | Space is missing around operator such as data.age>18    |
+                | Empty value on the page                     | Key name in the template does not match the dictionary  |
+                | Table shows only headings                   | List is empty or the key name of the list is wrong      |
+                | TemplateDoesNotExist                        | HTML file is not inside templates folder or wrong name  |
+
+            6. Important Points for Day 5:-
+
+                * Template tags are written inside {% %}.
+                * {{ }} displays a value and {% %} performs logic.
+                * if tag is used for conditions. It is closed using {% endif %}.
+                * if tag supports elif, else, comparison operators, and, or, not, and in.
+                * A nested if needs its own endif.
+                * for tag is used to repeat HTML for every item in a list. It is closed using {% endfor %}.
+                * Dictionary values are read using dot (.) in templates, such as data.name.
+                * Inside a for loop, the loop variable holds one item in every round.
+                * Keep <tr> inside the loop and the heading row outside the loop in a table.
+                * The view sends data using a dictionary (context) with render().
+                * Dictionary key names and template variable names must match exactly.
+                * HTML comment <!-- --> does not stop Django tags. Use {# #} or {% comment %}.
+                * Keep spaces around operators in the if tag.
+
+            7. Quick Revision:-
+
+                | Concept            | Key Point                                           |
+                |--------------------|-----------------------------------------------------|
+                | Template Tag       | Logic written in HTML using {% %}                   |
+                | {{ }}              | Displays a variable                                 |
+                | {% if %}           | Shows HTML only when the condition is true          |
+                | {% elif %}         | Checks another condition                            |
+                | {% else %}         | Runs when no condition is true                      |
+                | {% endif %}        | Closes the if tag                                   |
+                | Nested if          | An if tag written inside another if tag             |
+                | {% for %}          | Repeats HTML for every item in a list               |
+                | {% endfor %}       | Closes the for loop                                 |
+                | Dot (.)            | Reads dictionary values in a template               |
+                | context            | Dictionary sent from view to template               |
+                | {# #}              | DTL comment                                         |
+
+        Interview Questions On Django Day 5:-
+
+            1. What are Template Tags in Django?
+                Template tags are special instructions written inside {% %} in a template. They are used for logic such as conditions and loops.
+
+            2. What is the difference between {{ }} and {% %}?
+
+                {{ }} → Displays a variable value.
+                {% %} → Runs a template tag such as if or for.
+
+            3. What is the use of the if tag in a template?
+                The if tag shows HTML only when a condition is true.
+
+                Ex:-
+                    {% if data.age > 18 %}
+                        <h2>eligible for login</h2>
+                    {% else %}
+                        <h2>user is not eligible</h2>
+                    {% endif %}
+
+            4. Is endif compulsory in Django templates?
+                Yes. Every {% if %} tag must be closed with {% endif %}. Otherwise Django gives a TemplateSyntaxError.
+
+            5. Can we use nested if in a template?
+                Yes. We can write one if tag inside another. Each if needs its own endif.
+
+            6. What is the use of the for tag in a template?
+                The for tag repeats HTML for every item of a list. It is mostly used to show records in a table.
+
+                Ex:-
+                    {% for i in products %}
+                        <p>{{ i.prod_name }}</p>
+                    {% endfor %}
+
+            7. How do we send a list of records from a view to a template?
+                We keep the list inside a dictionary and pass it to render().
+
+                Ex:-
+                    dict1 = {'products': Products}
+                    return render(request, 'fordemo.html', dict1)
+
+            8. How do we read a dictionary value in a template?
+                We use the dot (.) with the key name.
+
+                Ex:-
+                    {{ data.name }}
+
+            9. Why do we put the <tr> tag inside the for loop?
+                Because we need one table row for every record. The heading row is kept outside the loop so it is shown only once.
+
+            10. Does an HTML comment <!-- --> stop Django template tags from running?
+                No. Django still runs the tags and only the browser hides the output. To stop template code, use {# #} or {% comment %} ... {% endcomment %}.
+
+            ⭐ Quick Revision
+
+                {% %} → Template tag for logic
+                {{ }} → Displays a value
+                if → Condition (closed by endif)
+                for → Loop (closed by endfor)
+                data.name → Reads a dictionary value
+                List of dictionaries → Use for loop to show many records
+                {# #} → Template comment
+
+    -_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-
+
+    Internship Day 46(25/11/26):-
+
+        Django Notes: Day 6 - Consuming REST API Data in Django Templates:-
+
+            1. Introduction to REST API:-
+
+                * Definition: An API (Application Programming Interface) is a way for one software to talk to another software and get data from it.
+                * A REST API is an API that works over the internet using a URL and HTTP methods.
+                * The data from a REST API usually comes in JSON format.
+                * In this day, our Django project does not store the data itself. It collects data from an outside REST API and shows it in a template.
+
+                1. What is JSON? :-
+
+                    JSON (JavaScript Object Notation) is a simple text format used to send data between applications.
+
+                    * JSON looks similar to Python dictionaries and lists.
+                    * The requests library converts JSON into Python objects automatically.
+
+                    | JSON Type      | Python Type    |
+                    |----------------|----------------|
+                    | Object { }     | dict           |
+                    | Array [ ]      | list           |
+                    | String         | str            |
+                    | Number         | int or float   |
+                    | true / false   | True / False   |
+                    | null           | None           |
+
+                2. HTTP Methods:-
+
+                    | Method | Purpose                   |
+                    |--------|---------------------------|
+                    | GET    | Get (read) data           |
+                    | POST   | Send (create) new data    |
+                    | PUT    | Update existing data      |
+                    | DELETE | Delete data               |
+
+                    Note:
+                        In this day we use only the GET method to read data from the API.
+
+                3. Fake Store API:-
+
+                    Fake Store API (https://fakestoreapi.com) is a free online REST API that gives dummy data for practice, such as users, products and carts.
+
+                    * Base URL : https://fakestoreapi.com
+                    * Endpoint : /users
+                    * Full URL : https://fakestoreapi.com/users
+
+                    Here:
+                        * An endpoint is the last part of the URL that decides which data we get.
+                        * /users returns a list of users.
+
+                    Sample structure of the JSON data (simplified, values may differ):
+
+                        [
+                            {
+                                "id": 1,
+                                "email": "john@gmail.com",
+                                "username": "johnd",
+                                "name": {
+                                    "firstname": "john",
+                                    "lastname": "doe"
+                                },
+                                "address": {
+                                    "city": "kilcoole",
+                                    "street": "new road",
+                                    "number": 7682,
+                                    "zipcode": "12926-3874",
+                                    "geolocation": {
+                                        "lat": "-37.3159",
+                                        "long": "81.1496"
+                                    }
+                                },
+                                "phone": "1-570-236-7033"
+                            },
+                            ...
+                        ]
+
+                    Here:
+                        * The full data is a list of dictionaries. Each dictionary is one user.
+                        * name, address and geolocation are dictionaries inside a dictionary. This is called nested data.
+
+            2. The requests Library:-
+
+                requests is a Python library used to call a REST API from Python code. It is not part of Django. It is an external library, so we must install it.
+
+                1. Install requests:-
+
+                    Run in terminal, inside the project directory (virtual environment must be active):
+
+                    Command:
+                        pip install requests
+
+                2. Import requests:-
+
+                    File: task_app/views.py
+
+                        import requests
+
+                3. Important Methods and Attributes:-
+
+                    | Name                    | Purpose                                         |
+                    |-------------------------|-------------------------------------------------|
+                    | requests.get(url)       | Sends a GET request to the URL                  |
+                    | response.json()         | Converts the JSON data into Python list or dict |
+                    | response.status_code    | Gives the status code of the response           |
+                    | response.text           | Gives the data as plain text                    |
+
+                    Common status codes:
+
+                    | Code | Meaning                          |
+                    |------|----------------------------------|
+                    | 200  | OK, request is successful        |
+                    | 404  | Not Found, wrong URL             |
+                    | 500  | Server error on the API side     |
+
+            3. Steps to Show REST API Data in a Template:-
+
+                Step 1: Install requests using pip install requests.
+
+                Step 2: Write a helper function that calls the API.
+
+                Step 3: Write a view that gets the data using response.json().
+
+                Step 4: Send the data to the template using a dictionary (context).
+
+                Step 5: Create the HTML file inside task_app/templates/ and show the data using a for loop.
+
+                Step 6: Add the URL patterns in task_app/urls.py.
+
+                Step 7: Run the server and open the URL.
+
+                Flow of the Request:
+
+                    Browser URL
+                         |
+                         v
+                    URL pattern  --->  View
+                                         |
+                                         v
+                                  CallRestAPI()  --->  requests.get()  --->  Fake Store API
+                                         |
+                                         v
+                                  response.json()  (Python list)
+                                         |
+                                         v
+                                  render()  --->  Template (for loop)
+                                         |
+                                         v
+                                      Browser
+
+            4. Calling the REST API in a View:-
+
+                1. Helper Function to Call the API:-
+
+                    File: task_app/views.py
+
+                        import requests
+                        from django.shortcuts import render
+
+                        def CallRestAPI(request):
+                            url = 'https://fakestoreapi.com'
+                            response = requests.get(url + "/users")
+                            return response
+
+                    Here:
+                        * url stores the base URL of the API.
+                        * url + "/users" joins two strings and makes https://fakestoreapi.com/users.
+                        * requests.get() sends the GET request and returns a Response object.
+                        * CallRestAPI() returns this response object.
+                        * CallRestAPI() is only a helper function. It is NOT connected to any URL and it does not return an HttpResponse.
+                        * The same helper can be used by many views, so the API code is written only once.
+
+                2. View to Show Users in a Table:-
+
+                    File: task_app/views.py
+
+                        def user_Data(request):
+                            templatefile = 'userdata.html'
+                            response = CallRestAPI(request)
+                            context = {'users': response.json()}
+                            return render(request, templatefile, context)
+
+                    Here:
+                        * templatefile stores the template file name.
+                        * response = CallRestAPI(request) calls the helper and stores the API response.
+                        * response.json() converts the JSON data into a Python list of dictionaries.
+                        * context = {'users': ...} sends the list to the template using the key 'users'.
+                        * render() combines the template and data and returns the final page.
+
+                    Note:
+                        * In class the dictionary was named dict. It works, but dict is a built-in Python name. Using it as a variable name hides the original dict. So a name like context is better.
+                        * File names should be written with the same spelling and case everywhere. Here the file is userdata.html and the view uses 'userdata.html'.
+
+            5. Showing API Data in a Table:-
+
+                File: task_app/templates/userdata.html
+
+                    <!doctype html>
+                    <html lang="en">
+                      <head>
+                        <meta charset="UTF-8" />
+                        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+                        <title>Document</title>
+                        <style>
+                          body {
+                            font-family: Arial, Helvetica, sans-serif;
+                            background: linear-gradient(135deg, #4facfe, #00f2fe);
+                            padding: 40px;
+                          }
+
+                          /* Table styling */
+                          table {
+                            width: 100%;
+                            border-collapse: collapse;
+                            background: white;
+                            border-radius: 8px;
+                            overflow: hidden;
+                            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+                          }
+
+                          /* Header */
+                          th {
+                            background: #4facfe;
+                            color: white;
+                            padding: 12px;
+                            text-align: center;
+                            font-size: 14px;
+                          }
+
+                          /* Table cells */
+                          td {
+                            padding: 10px;
+                            text-align: center;
+                            border-bottom: 1px solid #ddd;
+                          }
+
+                          /* Alternate rows */
+                          tr:nth-child(even) {
+                            background: #f2f2f2;
+                          }
+
+                          /* Hover effect */
+                          tr:hover {
+                            background: #e6f2ff;
+                            transition: 0.3s;
+                          }
+
+                          /* Responsive table */
+                          table {
+                            display: block;
+                            overflow-x: auto;
+                          }
+                        </style>
+                      </head>
+                      <body>
+                        <table>
+                          <thead>
+                            <tr>
+                              <th>SlNo</th>
+                              <th>User ID</th>
+                              <th>User Name</th>
+                              <th>Email</th>
+                              <th>First Name</th>
+                              <th>Last Name</th>
+                              <th>City</th>
+                              <th>Street</th>
+                              <th>Street Number</th>
+                              <th>Zip Code</th>
+                              <th>Latitude</th>
+                              <th>Longitude</th>
+                              <th>Phone</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {% for user in users %}
+                            <tr>
+                              <td>{{ forloop.counter }}</td>
+                              <td>{{ user.id }}</td>
+                              <td>{{ user.username }}</td>
+                              <td>{{ user.email }}</td>
+                              <td>{{ user.name.firstname }}</td>
+                              <td>{{ user.name.lastname }}</td>
+                              <td>{{ user.address.city }}</td>
+                              <td>{{ user.address.street }}</td>
+                              <td>{{ user.address.number }}</td>
+                              <td>{{ user.address.zipcode }}</td>
+                              <td>{{ user.address.geolocation.lat }}</td>
+                              <td>{{ user.address.geolocation.long }}</td>
+                              <td>{{ user.phone }}</td>
+                            </tr>
+                            {% endfor %}
+                          </tbody>
+                        </table>
+                      </body>
+                    </html>
+
+                File: task_app/urls.py
+
+                    path('userdata/', views.user_Data, name='userdata'),
+
+                Output:
+
+                    URL:
+                        http://127.0.0.1:8000/task_app/userdata/
+
+                    The browser shows a table with one row for every user. Example of the first row (values come from the API):
+
+                        | SlNo | User ID | User Name | Email          | First Name | Last Name | City     | Street   | Street Number | Zip Code   | Latitude | Longitude | Phone          |
+                        |------|---------|-----------|----------------|------------|-----------|----------|----------|---------------|------------|----------|-----------|----------------|
+                        | 1    | 1       | johnd     | john@gmail.com | john       | doe       | kilcoole | new road | 7682          | 12926-3874 | -37.3159 | 81.1496   | 1-570-236-7033 |
+
+                Here:
+                    * {% for user in users %} takes one user (one dictionary) at a time from the list.
+                    * Normal values are read with a dot, such as {{ user.email }}.
+                    * Nested values are read by joining the keys with dots one after another.
+                        user.name.firstname              -> user["name"]["firstname"]
+                        user.address.geolocation.lat     -> user["address"]["geolocation"]["lat"]
+                    * {{ forloop.counter }} gives the loop count starting from 1. It is used here as the serial number (SlNo).
+                    * The heading row is inside <thead> and outside the loop, so it comes only once.
+                    * The <tr> row is inside the loop in <tbody>, so one row is created for every user.
+                    * {% endfor %} is compulsory.
+
+                CSS Used in the Template:
+
+                    | CSS Code                   | Purpose                                        |
+                    |----------------------------|------------------------------------------------|
+                    | linear-gradient            | Gives a two-colour gradient background         |
+                    | border-collapse: collapse  | Joins table borders into single lines          |
+                    | box-shadow                 | Adds a shadow around the table                 |
+                    | tr:nth-child(even)         | Gives a different colour to every even row     |
+                    | tr:hover                   | Changes row colour when the mouse is over it   |
+                    | overflow-x: auto           | Adds a horizontal scroll if the table is wide  |
+
+                Note:
+                    * In the class code the {% endfor %} was written before </tr> and the rows were inside <thead>. The page may still open because the browser fixes the HTML, but the correct way is to close </tr> inside the loop and keep data rows in <tbody>, as written above.
+
+                forloop Variables:
+
+                    | Variable             | Meaning                                      |
+                    |----------------------|----------------------------------------------|
+                    | forloop.counter      | Loop count starting from 1                   |
+                    | forloop.counter0     | Loop count starting from 0                   |
+                    | forloop.first        | True only in the first round                 |
+                    | forloop.last         | True only in the last round                  |
+
+            6. Showing API Data as Cards:-
+
+                In this example the same API data is shown as cards with a profile image.
+
+                1. View for Cards:-
+
+                    File: task_app/views.py
+
+                        def userData2(request):
+                            templateFileName = 'userData2.html'
+                            image = 'https://i.pravatar.cc'
+                            response = CallRestAPI(request)
+                            context = {"users": response.json(), 'image': image}
+                            return render(request, templateFileName, context)
+
+                    Here:
+                        * image stores the base URL of Pravatar (https://i.pravatar.cc). Pravatar is a free service that gives profile pictures.
+                        * Two values are sent to the template: users (list of users) and image (the base URL).
+                        * One call of CallRestAPI() is reused, so the API code is not written again.
+
+                2. Template for Cards:-
+
+                    File: task_app/templates/userData2.html
+
+                        <!doctype html>
+                        <html lang="en">
+                          <head>
+                            <meta charset="UTF-8" />
+                            <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+                            <title>User List</title>
+
+                            <style>
+                              body {
+                                font-family: Arial, Helvetica, sans-serif;
+                                background: linear-gradient(135deg, #667eea, #764ba2);
+                                padding: 40px;
+                                color: white;
+                              }
+
+                              /* Title */
+                              h2 {
+                                text-align: center;
+                                margin-bottom: 30px;
+                                font-size: 30px;
+                              }
+
+                              /* Horizontal card layout */
+                              .user-container {
+                                display: flex;
+                                flex-direction: row;
+                                flex-wrap: wrap;
+                                justify-content: center;
+                                gap: 20px;
+                              }
+
+                              /* Card design */
+                              .card {
+                                background: white;
+                                color: black;
+                                width: 220px;
+                                border-radius: 10px;
+                                overflow: hidden;
+                                box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+                                transition: 0.3s;
+                              }
+
+                              /* Hover effect */
+                              .card:hover {
+                                transform: translateY(-8px);
+                              }
+
+                              /* Image */
+                              .card img {
+                                width: 100%;
+                                height: 200px;
+                                object-fit: cover;
+                              }
+
+                              /* Header */
+                              .card-header {
+                                background: #667eea;
+                                color: white;
+                                text-align: center;
+                                padding: 10px;
+                              }
+
+                              /* Body */
+                              .card-body {
+                                padding: 15px;
+                              }
+
+                              dt {
+                                font-weight: bold;
+                              }
+
+                              dd {
+                                margin-bottom: 8px;
+                              }
+                            </style>
+                          </head>
+
+                          <body>
+                            <h2>User List</h2>
+
+                            <div class="user-container">
+                              {% for user in users %}
+
+                              <div class="card">
+                                <img src="https://i.pravatar.cc/200?img={{ user.id }}" />
+
+                                <div class="card-header">
+                                  <h3>{{ user.id }}</h3>
+                                </div>
+
+                                <div class="card-body">
+                                  <dl>
+                                    <dt>First Name:-</dt>
+                                    <dd>{{ user.name.firstname }}</dd>
+
+                                    <dt>Last Name:-</dt>
+                                    <dd>{{ user.name.lastname }}</dd>
+
+                                    <dt>Email:-</dt>
+                                    <dd>{{ user.email }}</dd>
+                                  </dl>
+                                </div>
+                              </div>
+
+                              {% endfor %}
+                            </div>
+                          </body>
+                        </html>
+
+                    File: task_app/urls.py
+
+                        path('userdata2/', views.userData2, name='userdata2'),
+
+                    Output:
+
+                        URL:
+                            http://127.0.0.1:8000/task_app/userdata2/
+
+                        The browser shows one card for every user in a horizontal layout. Each card has:
+                            * A profile image
+                            * The user id in the card header
+                            * First name, last name and email in the card body
+
+                    Here:
+                        * The loop is placed around the full <div class="card">, so one card is created for every user.
+                        * {{ user.id }} inside the image URL gives a different picture to each user. For user 1 the URL is https://i.pravatar.cc/200?img=1.
+                        * The image is loaded by the browser from the internet, so internet is needed to see the pictures.
+                        * <dl> is a description list. <dt> is the term (label) and <dd> is its description (value).
+
+                    Note:
+                        * The variable image is sent from the view, but the template uses the full URL directly, so image is not used.
+                        * To use it, write the image tag like this:
+                            <img src="{{ image }}/200?img={{ user.id }}" />
+
+                CSS Used for Cards:
+
+                    | CSS Code                     | Purpose                                          |
+                    |------------------------------|--------------------------------------------------|
+                    | display: flex                | Places the cards side by side                    |
+                    | flex-wrap: wrap              | Moves cards to the next line when space is over  |
+                    | justify-content: center      | Keeps the cards in the centre                    |
+                    | gap: 20px                    | Gives space between the cards                    |
+                    | object-fit: cover            | Fits the image in the box without stretching     |
+                    | transform: translateY(-8px)  | Moves the card up when the mouse is over it      |
+
+            7. Difference Between Concepts:-
+
+                1. Difference Between Table Layout and Card Layout:-
+
+                    | Feature     | Table (userdata.html)          | Cards (userData2.html)              |
+                    |-------------|--------------------------------|-------------------------------------|
+                    | Loop Placed | Around the <tr> row            | Around the <div class="card">       |
+                    | Best For    | Many columns of data           | Few important details with an image |
+                    | Data Shown  | All fields of the user         | Only id, name and email             |
+                    | Layout      | Rows and columns               | Flexbox (cards side by side)        |
+
+                2. Difference Between Helper Function and View Function:-
+
+                    | Feature        | CallRestAPI() (Helper)          | user_Data() (View)                |
+                    |----------------|---------------------------------|-----------------------------------|
+                    | Connected to URL | No                            | Yes (through urls.py)             |
+                    | Returns        | requests Response object        | HttpResponse (from render())      |
+                    | Purpose        | Gets data from the API          | Sends data to the template        |
+
+                3. Difference Between response.json() and response.text:-
+
+                    | Feature  | response.json()                | response.text              |
+                    |----------|--------------------------------|----------------------------|
+                    | Returns  | Python list or dictionary      | Plain string               |
+                    | Use      | To read values and use a loop  | To see the raw data        |
+
+            8. Common Errors:-
+
+                | Error                                          | Reason                                                       |
+                |------------------------------------------------|--------------------------------------------------------------|
+                | ModuleNotFoundError: No module named 'requests'| requests is not installed in the active virtual environment  |
+                | NameError: name 'requests' is not defined      | import requests is missing in views.py                       |
+                | requests.exceptions.ConnectionError            | No internet or the API URL is wrong                          |
+                | JSONDecodeError                                | The response is not JSON (wrong URL or API error)            |
+                | TemplateDoesNotExist                           | Wrong file name or the HTML file is not in templates folder  |
+                | Empty table (only headings)                    | API call failed or the key 'users' does not match            |
+                | Empty cell in the table                        | Wrong key name in the template, such as user.firstname       |
+                | Images are not visible                         | No internet or wrong image URL                               |
+
+            9. Important Points for Day 6:-
+
+                * An API lets one application get data from another application.
+                * A REST API works over a URL and sends data mostly in JSON format.
+                * requests is an external library. Install it using pip install requests.
+                * requests.get(url) sends a GET request and returns a Response object.
+                * response.json() converts JSON data into a Python list or dictionary.
+                * response.status_code 200 means the request is successful.
+                * The Fake Store API /users endpoint returns a list of user dictionaries.
+                * A helper function avoids repeating the API code in every view.
+                * The helper CallRestAPI() is not connected to any URL.
+                * Data is sent to the template using a dictionary (context) with render().
+                * A for loop in the template shows every record of the list.
+                * Nested data is read using dots, such as user.address.geolocation.lat.
+                * {{ forloop.counter }} gives the serial number starting from 1.
+                * Keep the heading row outside the loop and the data row inside the loop.
+                * Avoid using dict as a variable name because it is a built-in Python name.
+                * The same API data can be shown in different layouts, such as a table or cards.
+                * Internet is needed to call the API and to load the profile images.
+
+            10. Quick Revision:-
+
+                | Concept             | Key Point                                          |
+                |---------------------|----------------------------------------------------|
+                | API                 | Lets one software get data from another software   |
+                | REST API            | API that works over URL and HTTP methods           |
+                | JSON                | Text format used to send data                      |
+                | Endpoint            | Last part of the API URL, such as /users           |
+                | requests            | External library to call APIs                      |
+                | requests.get()      | Sends a GET request                                |
+                | response.json()     | Converts JSON into Python list or dictionary       |
+                | status_code         | 200 means success                                  |
+                | Helper function     | Function used by many views, not linked to a URL   |
+                | context             | Dictionary sent from view to template              |
+                | {% for %}           | Repeats HTML for every record                      |
+                | user.name.firstname | Reads nested data in a template                    |
+                | forloop.counter     | Serial number starting from 1                      |
+                | Flexbox             | CSS layout used to place cards side by side        |
+
+        Interview Questions On Django Day 6:-
+
+            1. What is an API?
+                An API (Application Programming Interface) is a way for one application to communicate with another application and get data from it.
+
+            2. What is a REST API?
+                A REST API is an API that works over the internet using a URL and HTTP methods such as GET, POST, PUT and DELETE. It usually sends data in JSON format.
+
+            3. What is JSON?
+                JSON is a simple text format used to send data between applications. It looks like Python dictionaries and lists.
+
+            4. Which library is used to call a REST API in Python?
+                The requests library.
+
+            5. How do we install the requests library?
+                Using pip.
+
+                Ex:-
+                    pip install requests
+
+            6. What does requests.get() return?
+                It returns a Response object. It contains the data, the status code and other details.
+
+            7. What is the use of response.json()?
+                It converts the JSON data of the response into Python objects, such as a list of dictionaries.
+
+            8. How do we show API data in a Django template?
+                We get the data in the view using requests, send it in a dictionary using render(), and show it in the template using a for loop.
+
+                Ex:-
+                    context = {'users': response.json()}
+                    return render(request, 'userdata.html', context)
+
+            9. How do we read nested data in a Django template?
+                We use dots to go inside each level.
+
+                Ex:-
+                    {{ user.address.geolocation.lat }}
+
+            10. What is forloop.counter?
+                It gives the current loop count starting from 1. It is used for serial numbers.
+
+            11. What does status code 200 mean?
+                It means the request is successful.
+
+            12. Why do we write a helper function like CallRestAPI()?
+                So that the API code is written only once and can be used by many views.
+
+            ⭐ Quick Revision
+
+                API → Gets data from another application
+                REST API → API over URL, data in JSON
+                requests.get() → Calls the API
+                response.json() → JSON to Python list or dictionary
+                context → Sends data to the template
+                {% for %} → Shows every record
+                user.name.firstname → Nested data using dots
+                forloop.counter → Serial number from 1
+                Helper function → Reusable code, not linked to a URL
+
+    -_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-
