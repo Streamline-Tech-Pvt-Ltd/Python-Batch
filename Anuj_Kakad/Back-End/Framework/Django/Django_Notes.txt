@@ -4785,3 +4785,838 @@ Django Notes & Interview Questions:-
                 {% csrf_token %} → Compulsory in POST forms
 
     -_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-
+
+    Internship Day 51(01/12/26):-
+
+        Django Notes: Day 11 - Complete CRUD Operations, Search and Messages:-
+
+            1. Introduction to Complete CRUD:-
+
+                * Definition: CRUD stands for Create, Read, Update and Delete. These are the four basic operations on the data of a database.
+                * In Day 10 we did Create and Read using a ModelForm. In Day 11 we completed all four operations on one page and added a Search option.
+                * This time we did not use a ModelForm. We wrote the HTML form fields ourselves and read the values in the view using request.POST.get().
+                * We used Bootstrap modals (popup windows) for the Add, Update and Delete forms.
+                * We used the Django messages framework to show a success message after every operation.
+
+                1. CRUD and Search Operations on the Page:-
+
+                    | Operation | Meaning                       | Button Name (HTML) | ORM Code Used                       | SQL      |
+                    |-----------|-------------------------------|--------------------|-------------------------------------|----------|
+                    | Create    | Add a new record              | add                | Intern.objects.create(...)          | INSERT   |
+                    | Read      | Show all records              | (GET request)      | Intern.objects.all()                | SELECT   |
+                    | Update    | Change an existing record     | update             | Intern.objects.filter(...).update() | UPDATE   |
+                    | Delete    | Remove a record               | delete             | Intern.objects.filter(...).delete() | DELETE   |
+                    | Search    | Show only matching records    | search             | Intern.objects.filter(Q(...))       | SELECT   |
+
+                2. How the Single Page Works:-
+
+                    One URL and one view handle all five actions. Each submit button has a different name attribute. The view checks which button name is present in request.POST and runs the matching code.
+
+                    Flow of the Page:
+
+                        Browser opens the URL (GET)
+                             |
+                             v
+                        View gets all interns  --->  Template shows table, buttons and popups
+                             |
+                        User clicks a button inside a form (POST)
+                             |
+                             v
+                        View checks request.POST
+                             |
+                        --------------------------------------------
+                        |         |          |          |           |
+                        v         v          v          v           v
+                       'add'   'update'   'delete'   'search'   (nothing)
+                        |         |          |          |
+                        v         v          v          v
+                      create   filter     filter      filter
+                      record   + update   + delete    with Q
+                        |         |          |          |
+                        ---------------------------------
+                                      |
+                                      v
+                        render() shows the page again with the latest data and a message
+
+                Steps to Create the Page:
+
+                    Step 1: Create the application and register it in INSTALLED_APPS.
+                    Step 2: Create the model, then run makemigrations and migrate.
+                    Step 3: Write the view index().
+                    Step 4: Create the template index.html with Bootstrap.
+                    Step 5: Add the URL patterns.
+                    Step 6: Run the server and test all operations.
+
+                Folder structure:
+
+                    project_name/
+                    |
+                    |-- manage.py
+                    |
+                    |-- project_name/
+                    |   |-- settings.py
+                    |   |-- urls.py
+                    |
+                    |-- crud_app/
+                        |-- __init__.py
+                        |-- admin.py
+                        |-- apps.py
+                        |-- models.py
+                        |-- tests.py
+                        |-- urls.py
+                        |-- views.py
+                        |-- migrations/
+                        |-- templates/
+                            |-- index.html
+
+            2. Step 1 and 2: Application, Model and Migrations:-
+
+                Run in terminal, inside the project directory (where manage.py is present):
+
+                Command:
+                    python manage.py startapp crud_app
+
+                File: project_name/settings.py
+
+                    INSTALLED_APPS = [
+                        'django.contrib.admin',
+                        'django.contrib.auth',
+                        'django.contrib.contenttypes',
+                        'django.contrib.sessions',
+                        'django.contrib.messages',
+                        'django.contrib.staticfiles',
+                        'crud_app',
+                    ]
+
+                File: crud_app/models.py
+
+                    from django.db import models
+
+                    # Create your models here.
+
+                    class Intern(models.Model):
+                        name = models.CharField(max_length=100)
+                        email = models.EmailField()
+                        phone = models.CharField(max_length=15)
+                        department = models.CharField(max_length=100)
+
+                        def __str__(self):
+                            return self.name
+
+                        class Meta:
+                            db_table = "interns"
+
+                Here:
+                    * Intern is the model. It becomes the table named interns because of db_table.
+                    * name, email, phone and department are the columns.
+                    * The id field (primary key) is added automatically by Django.
+                    * __str__() shows the intern name in the admin panel.
+
+                Run in terminal, inside the project directory:
+
+                Command:
+                    python manage.py makemigrations
+
+                Output:
+                    Migrations for 'crud_app':
+                      crud_app\migrations\0001_initial.py
+                        + Create model Intern
+
+                Command:
+                    python manage.py migrate
+
+                Output:
+                    Applying crud_app.0001_initial... OK
+
+            3. Step 3: The View:-
+
+                File: crud_app/views.py
+
+                    from django.contrib import messages
+                    from django.db.models import Q
+                    from django.shortcuts import render
+                    from crud_app.models import Intern
+
+                    # Create your views here.
+
+                    def index(request):
+                        interns = Intern.objects.all()
+
+                        if request.method == "POST":
+                            if 'add' in request.POST:
+                                name = request.POST.get("name")
+                                email = request.POST.get("email")
+                                phone = request.POST.get("phone")
+                                department = request.POST.get("department")
+                                Intern.objects.create(name=name, email=email, phone=phone, department=department)
+                                messages.success(request, "Intern added successfully!")
+
+                            elif 'update' in request.POST:
+                                intern_id = request.POST.get("intern_id")
+                                name = request.POST.get("name")
+                                email = request.POST.get("email")
+                                phone = request.POST.get("phone")
+                                department = request.POST.get("department")
+                                Intern.objects.filter(id=intern_id).update(name=name, email=email, phone=phone, department=department)
+                                messages.success(request, "Intern updated successfully!")
+
+                            elif 'delete' in request.POST:
+                                intern_id = request.POST.get("intern_id")
+                                Intern.objects.filter(id=intern_id).delete()
+                                messages.success(request, "Intern deleted successfully!")
+
+                            elif 'search' in request.POST:
+                                query = request.POST.get("search_query")
+                                interns = Intern.objects.filter(
+                                    Q(name__icontains=query) | Q(email__icontains=query) |
+                                    Q(phone__icontains=query) | Q(department__icontains=query)
+                                )
+
+                        context = {'interns': interns}
+                        return render(request, "index.html", context=context)
+
+                Here:
+                    * messages is imported from django.contrib to show success messages.
+                    * Q is imported from django.db.models. It is used for the OR condition in search.
+                    * interns = Intern.objects.all() gets all records. This is the Read operation.
+                    * request.method == "POST" checks that a form was submitted.
+                    * 'add' in request.POST is True only when the button with name="add" was clicked. Only the clicked submit button sends its name.
+                    * request.POST.get("name") reads the value of the HTML input that has name="name".
+                    * Intern.objects.create(...) creates a new record and saves it in one step. This is the Create operation.
+                    * intern_id comes from the hidden input. It tells which record should be changed or removed.
+                    * Intern.objects.filter(id=intern_id) selects the record with that id.
+                    * .update(...) changes the given fields of the selected record. This is the Update operation.
+                    * .delete() removes the selected record. This is the Delete operation.
+                    * messages.success(request, "text") stores a success message to be shown on the page.
+                    * In the search part, the query is checked against name, email, phone and department. If any one matches, the record is shown.
+                    * context sends the interns to the template. If a search was done, interns holds only the matching records.
+                    * Because a QuerySet is lazy (it runs the database query only when it is used), the table is read after the add, update or delete is finished. So the page already shows the latest data.
+
+                Important Notes:
+                    * Redirect after POST: In this code the page is shown again with render() after add, update and delete. If the user refreshes the page (F5), the browser asks to send the form again and the same intern can be added twice. A better way is to use redirect() after add, update and delete (Post-Redirect-Get, as learned in Day 10). The message is still shown on the next page.
+
+                        Better way (change for add, update and delete):
+
+                            from django.shortcuts import redirect, render
+
+                            messages.success(request, "Intern added successfully!")
+                            return redirect('index')
+
+                        Here:
+                            * 'index' is the URL name written in urls.py.
+                            * The search part must NOT redirect, because it has to show the filtered records.
+
+                    * Search only reads data, so the GET method is the better choice for it. In class, POST was used.
+                    * We read the values directly with request.POST.get(), so Django does not check them on the server. Only the HTML attributes (required, type="email") check them in the browser. A ModelForm (Day 10) also validates the data in the view.
+                    * Delete must always use the POST method with a csrf token, never a link (GET), so that a record is not deleted by mistake.
+
+            4. Django ORM Methods Used Today:-
+
+                | Method                       | Purpose                                        | SQL                 | Returns                                  |
+                |------------------------------|------------------------------------------------|---------------------|------------------------------------------|
+                | Model.objects.all()          | Gets all records                               | SELECT              | QuerySet                                 |
+                | Model.objects.create(...)    | Creates and saves a new record                 | INSERT              | The new object                           |
+                | Model.objects.filter(cond)   | Gets the records that match the condition      | SELECT ... WHERE    | QuerySet (can be empty)                  |
+                | Model.objects.get(cond)      | Gets exactly one record                        | SELECT ... WHERE    | One object (error if none or many)       |
+                | queryset.update(...)         | Changes the fields of all selected records     | UPDATE              | Number of rows changed                   |
+                | queryset.delete()            | Removes all selected records                   | DELETE              | Number of deleted records and details    |
+
+                1. Field Lookups:-
+
+                    A lookup is written after the field name with double underscore (__). It decides how the value is compared.
+
+                    Syntax:
+                        field_name__lookup=value
+
+                    | Lookup          | Meaning                                  | Example                         |
+                    |-----------------|------------------------------------------|---------------------------------|
+                    | exact (default) | Equal to the value                       | filter(name="Anu")              |
+                    | contains        | Contains the text (case-sensitive)       | filter(name__contains="an")     |
+                    | icontains       | Contains the text (ignores case)         | filter(name__icontains="an")    |
+                    | startswith      | Starts with the text                     | filter(name__startswith="A")    |
+                    | endswith        | Ends with the text                       | filter(name__endswith="a")      |
+                    | gt, gte         | Greater than, greater than or equal to   | filter(id__gt=5)                |
+                    | lt, lte         | Less than, less than or equal to         | filter(id__lt=5)                |
+                    | in              | Value is inside a list                   | filter(id__in=[1, 2, 3])        |
+
+                    Here:
+                        * name__icontains=query means: name contains the query text, in any upper or lower case. A search for "anu" finds "Anuj" and "ANU".
+                        * An empty query matches every record, so an empty search shows all interns.
+
+                2. Q Objects:-
+
+                    * Normally filter(a=1, b=2) joins the conditions with AND (all must be true).
+                    * A Q object allows the OR condition and other combinations. It is imported from django.db.models.
+
+                    | Symbol | Meaning | Example                          |
+                    |--------|---------|----------------------------------|
+                    | |      | OR      | Q(name__icontains="a") | Q(email__icontains="a") |
+                    | &      | AND     | Q(name__icontains="a") & Q(department="Python")      |
+                    | ~      | NOT     | ~Q(department="Python")          |
+
+                    Here:
+                        * In the search, four Q objects are joined with OR. A record is shown if the query is found in name or email or phone or department.
+
+                3. filter() vs get():-
+
+                    | Feature       | filter()                       | get()                                          |
+                    |---------------|--------------------------------|------------------------------------------------|
+                    | Returns       | QuerySet (zero or more records)| One object                                     |
+                    | No Record     | Empty QuerySet, no error       | DoesNotExist error                             |
+                    | Many Records  | All of them                    | MultipleObjectsReturned error                  |
+                    | Used With     | update(), delete(), for loop   | When exactly one record is expected            |
+
+                4. Update and Delete Using get() (Other Way):-
+
+                    Syntax:
+                        intern = Intern.objects.get(id=intern_id)
+                        intern.name = name
+                        intern.save()
+
+                        intern = Intern.objects.get(id=intern_id)
+                        intern.delete()
+
+                    Here:
+                        * get() takes one object, we change its fields and call save() for update, or call delete() to remove it.
+                        * In class, filter().update() and filter().delete() were used. They run in one SQL query and do not raise an error if the id does not exist.
+
+            5. Messages Framework:-
+
+                * Definition: The messages framework is used to show a one-time message to the user, such as "Intern added successfully!", after an action is done.
+                * A message is shown only once. It is removed after it is displayed.
+                * It needs the following default settings (already present in a new project):
+                    * 'django.contrib.messages' in INSTALLED_APPS.
+                    * 'django.contrib.sessions.middleware.SessionMiddleware' and 'django.contrib.messages.middleware.MessageMiddleware' in MIDDLEWARE.
+                    * 'django.contrib.messages.context_processors.messages' in the context_processors of TEMPLATES.
+
+                Syntax:
+                    messages.success(request, "message text")
+
+                Message types:
+
+                    | Function            | Meaning                    |
+                    |---------------------|----------------------------|
+                    | messages.success()  | Work done successfully     |
+                    | messages.info()     | General information        |
+                    | messages.warning()  | Warning                    |
+                    | messages.error()    | Error                      |
+
+                Showing messages in the template:
+
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                Here:
+                    * messages is available in every template automatically because of the context processor.
+                    * The for loop shows every message. {{ message }} shows the text.
+                    * alert alert-success is a Bootstrap class for a green message box.
+                    * alert-dismissible and the btn-close button let the user close the message.
+
+            6. Bootstrap Modals:-
+
+                * A modal is a popup window shown above the page. Bootstrap creates it with HTML classes and attributes. No JavaScript code needs to be written.
+                * Bootstrap CSS and JS are added using the CDN links in the <head>. Internet is needed (as learned in Day 7).
+                * jQuery is also loaded in the class code, but this page does not use it. Bootstrap 5 does not need jQuery.
+
+                1. Attributes Used to Control a Modal:-
+
+                    | Attribute / Class                  | Purpose                                                  |
+                    |------------------------------------|----------------------------------------------------------|
+                    | data-bs-toggle="modal"             | The button or link opens a modal when clicked            |
+                    | data-bs-target="#modalId"          | The id of the modal that should open                     |
+                    | data-bs-dismiss="modal"            | The button closes the modal                              |
+                    | modal fade                         | Creates the modal with a smooth open effect              |
+                    | modal-dialog                       | The box that holds the modal content                     |
+                    | modal-content                      | The white area of the modal                              |
+                    | modal-header, modal-body, modal-footer | Top, middle and bottom parts of the modal            |
+
+                2. Unique Modal for Every Record:-
+
+                    * Every row has its own Update and Delete modal.
+                    * The modal id is made unique using the intern id, such as updateInternModal_1 and deleteInternModal_1.
+                    * The button of that row opens only its own modal using data-bs-target="#updateInternModal_{{ intern.id }}".
+                    * The Update modal inputs are filled with the old values using value="{{ intern.name }}".
+                    * A hidden input intern_id sends the id of the record to the view.
+
+            7. Step 4: The Template index.html:-
+
+                File: crud_app/templates/index.html
+
+                1. Head, Messages, Add Button and Search Form:-
+
+                    <!doctype html>
+                    <html lang="en">
+                      <head>
+                        <meta charset="UTF-8" />
+                        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+                        <title>Streamline Tech</title>
+
+                        <!-- Bootstrap CSS -->
+                        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+                        <!-- Bootstrap JS -->
+                        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+                        <!-- jQuery -->
+                        <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+                      </head>
+
+                      <body>
+                        <div class="container mt-5 p-5 border rounded shadow">
+
+                          <!-- Messages -->
+                          {% if messages %}
+                            {% for message in messages %}
+                              <div class="alert alert-success alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                              </div>
+                            {% endfor %}
+                          {% endif %}
+
+                          <!-- Top Section -->
+                          <div class="d-flex justify-content-between align-items-center">
+
+                            <!-- Add Button -->
+                            <a href="#" data-bs-toggle="modal" data-bs-target="#addInternModal" class="btn btn-primary px-4 py-2 btn-sm">
+                              ADD NEW INTERN
+                            </a>
+
+                            <!-- Search Form -->
+                            <form method="POST" class="d-flex">
+                              {% csrf_token %}
+                              <input type="text" name="search_query" class="form-control" placeholder="Search by name" />
+                              <button type="submit" class="btn btn-success btn-sm mx-2" name="search">Search</button>
+                            </form>
+                          </div>
+
+                    Here:
+                        * The container class creates a centered box. mt-5 gives top margin, p-5 gives padding, border rounded shadow gives border, round corners and shadow.
+                        * d-flex justify-content-between align-items-center places the Add button on the left and the search form on the right in one line.
+                        * The Add link opens the modal with id addInternModal.
+                        * The search form has no action, so it sends the data to the same URL.
+                        * {% csrf_token %} is compulsory in every POST form. Every form in this page has its own token.
+                        * name="search_query" is the key read by request.POST.get("search_query") in the view.
+                        * name="search" on the button tells the view that the search button was clicked.
+                        * The placeholder says "Search by name", but the view also searches email, phone and department.
+
+                2. Table with Records:-
+
+                          <!-- Table -->
+                          <table class="table table-bordered table-striped mt-4">
+                            <thead class="table-dark">
+                              <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Department</th>
+                                <th width="250">Actions</th>
+                              </tr>
+                            </thead>
+
+                            <tbody>
+                              {% for intern in interns %}
+                              <tr>
+                                <td>{{ intern.id }}</td>
+                                <td>{{ intern.name }}</td>
+                                <td>{{ intern.email }}</td>
+                                <td>{{ intern.phone }}</td>
+                                <td>{{ intern.department }}</td>
+                                <td>
+                                  <div class="d-flex gap-2">
+                                    <!-- Update Button -->
+                                    <a href="#" data-bs-toggle="modal" data-bs-target="#updateInternModal_{{ intern.id }}" class="btn btn-primary btn-sm">Update</a>
+
+                                    <!-- Delete Button -->
+                                    <a href="#" data-bs-toggle="modal" data-bs-target="#deleteInternModal_{{ intern.id }}" class="btn btn-danger btn-sm">Delete</a>
+                                  </div>
+                                </td>
+                              </tr>
+                              {% endfor %}
+                            </tbody>
+                          </table>
+                        </div>
+
+                    Here:
+                        * table-bordered table-striped gives borders and alternate row colours. table-dark gives a dark heading row.
+                        * The heading row is inside <thead> and outside the loop, so it comes once.
+                        * {% for intern in interns %} creates one <tr> row for every intern.
+                        * {{ intern.id }}, {{ intern.name }} and the others read the fields of the object using a dot.
+                        * The Update and Delete buttons open the modal of the same row because the intern id is part of the modal id.
+                        * d-flex gap-2 places the two buttons side by side with a small gap.
+
+                    Notes (changes made from the class code):
+                        * In class, the buttons were placed using <td class="d-flex gap-2">. Applying d-flex on a <td> changes the table cell behaviour and can break the table layout. It is better to keep a normal <td> and put the d-flex gap-2 on a <div> inside it.
+                        * In class, the modal <div> tags were written inside <tbody> between the rows. Only <tr> tags are allowed inside <tbody>, so it is not valid HTML. The browser moves them out of the table, so it still works. The correct way is to create the modals in a second loop after the table, as written below.
+
+                3. Update and Delete Modals (Second Loop After the Table):-
+
+                        <!-- UPDATE and DELETE MODALS (one pair for every intern) -->
+                        {% for intern in interns %}
+
+                        <!-- UPDATE MODAL -->
+                        <div class="modal fade" id="updateInternModal_{{ intern.id }}" tabindex="-1" aria-hidden="true">
+                          <div class="modal-dialog">
+                            <form method="POST">
+                              {% csrf_token %}
+                              <div class="modal-content">
+                                <div class="modal-header">
+                                  <h5 class="modal-title">Update Intern</h5>
+                                  <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+
+                                <div class="modal-body">
+                                  <input type="hidden" name="intern_id" value="{{ intern.id }}" />
+
+                                  <div class="mb-3">
+                                    <label class="form-label">Name</label>
+                                    <input type="text" class="form-control" name="name" value="{{ intern.name }}" required />
+                                  </div>
+
+                                  <div class="mb-3">
+                                    <label class="form-label">Email</label>
+                                    <input type="email" class="form-control" name="email" value="{{ intern.email }}" required />
+                                  </div>
+
+                                  <div class="mb-3">
+                                    <label class="form-label">Phone</label>
+                                    <input type="text" class="form-control" name="phone" value="{{ intern.phone }}" required />
+                                  </div>
+
+                                  <div class="mb-3">
+                                    <label class="form-label">Department</label>
+                                    <input type="text" class="form-control" name="department" value="{{ intern.department }}" required />
+                                  </div>
+                                </div>
+
+                                <div class="modal-footer">
+                                  <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                  <button type="submit" class="btn btn-primary" name="update">Update Intern</button>
+                                </div>
+                              </div>
+                            </form>
+                          </div>
+                        </div>
+
+                        <!-- DELETE MODAL -->
+                        <div class="modal fade" id="deleteInternModal_{{ intern.id }}" tabindex="-1" aria-hidden="true">
+                          <div class="modal-dialog">
+                            <form method="POST">
+                              {% csrf_token %}
+                              <input type="hidden" name="intern_id" value="{{ intern.id }}" />
+
+                              <div class="modal-content">
+                                <div class="modal-header">
+                                  <h5 class="modal-title">Delete Intern</h5>
+                                  <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+
+                                <div class="modal-body">
+                                  Are you sure you want to delete <strong>{{ intern.name }}</strong> ?
+                                </div>
+
+                                <div class="modal-footer">
+                                  <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                  <button type="submit" class="btn btn-danger" name="delete">Delete</button>
+                                </div>
+                              </div>
+                            </form>
+                          </div>
+                        </div>
+
+                        {% endfor %}
+
+                    Here:
+                        * The modal id contains {{ intern.id }}, so every intern has a different modal.
+                        * <form method="POST"> sends the data to the same URL using POST.
+                        * The Update modal has input boxes filled with old values using value="{{ intern.name }}", so the user edits the old data.
+                        * type="email" and required are checked by the browser before the form is sent.
+                        * <input type="hidden" name="intern_id" ...> sends the id of the record. The view uses it in filter(id=intern_id).
+                        * name="update" on the submit button makes 'update' in request.POST True in the view.
+                        * The Delete modal asks for confirmation and shows the intern name using {{ intern.name }}.
+                        * name="delete" on the submit button makes 'delete' in request.POST True in the view.
+                        * The Close button has type="button" and data-bs-dismiss="modal", so it only closes the popup and does not send the form.
+                        * Bootstrap classes: mb-3 gives bottom margin, form-label styles the label, form-control styles the input box.
+
+                4. Add Modal (Outside the Container):-
+
+                        <!-- ADD INTERN MODAL -->
+                        <div class="modal fade" id="addInternModal" tabindex="-1" aria-hidden="true">
+                          <div class="modal-dialog">
+                            <form method="POST">
+                              {% csrf_token %}
+                              <div class="modal-content">
+                                <div class="modal-header">
+                                  <h5 class="modal-title">Add New Intern</h5>
+                                  <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+
+                                <div class="modal-body">
+                                  <div class="mb-3">
+                                    <label class="form-label">Name</label>
+                                    <input type="text" class="form-control" name="name" required />
+                                  </div>
+
+                                  <div class="mb-3">
+                                    <label class="form-label">Email</label>
+                                    <input type="email" class="form-control" name="email" required />
+                                  </div>
+
+                                  <div class="mb-3">
+                                    <label class="form-label">Phone</label>
+                                    <input type="text" class="form-control" name="phone" required />
+                                  </div>
+
+                                  <div class="mb-3">
+                                    <label class="form-label">Department</label>
+                                    <input type="text" class="form-control" name="department" required />
+                                  </div>
+                                </div>
+
+                                <div class="modal-footer">
+                                  <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                  <button type="submit" class="btn btn-primary" name="add">Add Intern</button>
+                                </div>
+                              </div>
+                            </form>
+                          </div>
+                        </div>
+
+                      </body>
+                    </html>
+
+                    Here:
+                        * There is only one Add modal, so its id is fixed (addInternModal).
+                        * The Add modal inputs are empty because we add a new record. There is no hidden intern_id.
+                        * name="add" on the submit button makes 'add' in request.POST True in the view.
+                        * The name attributes (name, email, phone, department) must match the keys used in request.POST.get().
+
+            8. Step 5: URL Patterns:-
+
+                File: crud_app/urls.py (create this file manually)
+
+                    from django.urls import path
+                    from . import views
+
+                    urlpatterns = [
+                        path('', views.index, name='index'),
+                    ]
+
+                File: project_name/urls.py
+
+                    from django.contrib import admin
+                    from django.urls import path, include
+
+                    urlpatterns = [
+                        path('admin/', admin.site.urls),
+                        path('', include('crud_app.urls')),
+                    ]
+
+            9. Step 6: Run and Output:-
+
+                Run in terminal, inside the project directory:
+
+                Command:
+                    python manage.py runserver
+
+                Open in browser:
+                    http://127.0.0.1:8000/
+
+                The browser shows:
+                    * The Add New Intern button on the left and the Search box with the Search button on the right.
+                    * A table with the columns ID, Name, Email, Phone, Department and Actions (Update and Delete buttons).
+
+                Testing all operations:
+
+                    | Action                                   | Result                                                          |
+                    |------------------------------------------|-----------------------------------------------------------------|
+                    | Click ADD NEW INTERN, fill and submit    | New row appears. Green message: Intern added successfully!      |
+                    | Click Update, change values and submit   | The row shows new values. Message: Intern updated successfully! |
+                    | Click Delete and confirm                 | The row is removed. Message: Intern deleted successfully!       |
+                    | Type "anu" in search and click Search    | Only the interns with "anu" in name, email, phone or department |
+                    | Search with empty box                    | All interns are shown                                           |
+
+            10. Difference Between Concepts:-
+
+                1. Difference Between Day 10 (ModelForm) and Day 11 (Manual HTML Form):-
+
+                    | Feature           | Day 10 (ModelForm)                    | Day 11 (Manual HTML Form)                      |
+                    |-------------------|---------------------------------------|------------------------------------------------|
+                    | Form Fields       | Created from forms.py                 | HTML written by us                             |
+                    | Data Checking     | form.is_valid() in the view           | Only HTML attributes in the browser            |
+                    | Create            | form.save()                           | Model.objects.create(...)                      |
+                    | Reading Values    | Form object                           | request.POST.get('key')                        |
+                    | Update and Delete | Not done                              | Done using filter().update() and delete()      |
+                    | Design            | Plain HTML                            | Bootstrap table and modals                     |
+
+                2. Difference Between update() and save():-
+
+                    | Feature         | filter().update()                       | object.save()                             |
+                    |-----------------|-----------------------------------------|-------------------------------------------|
+                    | Works On        | A QuerySet (one or many records)        | One object                                |
+                    | Needs get()     | No                                      | Yes, first get the object                 |
+                    | SQL Queries     | One UPDATE query                        | Gets the object, then updates it          |
+                    | If Id Not Found | No error, changes nothing               | get() raises DoesNotExist error           |
+
+                3. Difference Between contains and icontains:-
+
+                    | Feature      | contains                  | icontains                       |
+                    |--------------|---------------------------|---------------------------------|
+                    | Case         | Case-sensitive            | Ignores upper and lower case    |
+                    | Example      | "an" does not match "AN"  | "an" matches "AN" and "an"      |
+                    | Best For     | Exact case matching       | Search boxes                    |
+
+            11. Common Errors:-
+
+                | Error                                                     | Reason                                                                  |
+                |-----------------------------------------------------------|-------------------------------------------------------------------------|
+                | 403 Forbidden (CSRF verification failed)                  | {% csrf_token %} is missing in a form                                   |
+                | Popup does not open                                       | Bootstrap JS is not loaded (no internet) or data-bs-target id is wrong  |
+                | Wrong record is updated or deleted                        | Hidden input intern_id is missing or has the wrong value                |
+                | Success message is not shown                              | The {% if messages %} block is missing in the template                  |
+                | NameError: name 'Q' is not defined                        | from django.db.models import Q is missing                               |
+                | FieldError: Cannot resolve keyword 'xyz' into field       | Field name is spelled wrongly in the filter                             |
+                | ValueError: Field 'id' expected a number but got ''       | intern_id is empty or missing in request.POST                           |
+                | OperationalError: no such table: interns                  | makemigrations and migrate are not run                                  |
+                | Same intern is added again after refreshing (F5)          | render() is used after POST instead of redirect()                       |
+                | Update or Delete shows success but nothing changes        | The id does not exist. filter() does not raise an error                 |
+                | Table layout is broken in the Actions column              | d-flex is applied on the <td> instead of a <div> inside it              |
+
+            12. Important Points for Day 11:-
+
+                * CRUD means Create, Read, Update and Delete.
+                * Create uses Model.objects.create(), Read uses Model.objects.all(), Update uses filter().update() and Delete uses filter().delete().
+                * One view can handle many actions. We find the action by checking the button name in request.POST.
+                * Only the clicked submit button sends its name.
+                * request.POST.get('key') reads the value of the input that has name="key".
+                * A hidden input (intern_id) sends the id of the record to update or delete.
+                * filter() returns a QuerySet (can be empty). get() returns one object and raises an error if none or many are found.
+                * update() and delete() work on the selected records and do not need get().
+                * A QuerySet is lazy. The database query runs only when the data is used.
+                * Lookups are written with a double underscore, such as name__icontains.
+                * icontains ignores case, contains is case-sensitive.
+                * Q objects are used for OR (|), AND (&) and NOT (~) conditions. Import it from django.db.models.
+                * messages.success(request, "text") shows a one-time message. Show it in the template using a for loop on messages.
+                * A Bootstrap modal is opened using data-bs-toggle="modal" and data-bs-target="#id". It is closed using data-bs-dismiss="modal".
+                * Every record needs its own modal id, made using {{ intern.id }}.
+                * Only <tr> tags should be placed inside <tbody>. Create the modals outside the table.
+                * Every POST form needs {% csrf_token %}.
+                * Use redirect() after add, update and delete to avoid duplicate submission.
+                * Delete should use POST, not a normal link.
+                * Values read with request.POST.get() are not validated by Django. Use a ModelForm when validation is needed.
+
+            13. Quick Revision:-
+
+                | Concept               | Key Point                                                  |
+                |-----------------------|------------------------------------------------------------|
+                | CRUD                  | Create, Read, Update, Delete                               |
+                | create()              | Creates and saves a record (INSERT)                        |
+                | all()                 | Gets all records (SELECT)                                  |
+                | filter()              | Gets matching records as a QuerySet                        |
+                | get()                 | Gets exactly one record                                    |
+                | update()              | Changes the fields of selected records (UPDATE)            |
+                | delete()              | Removes selected records (DELETE)                          |
+                | Lookup (__icontains)  | Compares a field, ignoring case                            |
+                | Q object              | Used for OR, AND and NOT conditions                        |
+                | request.POST.get()    | Reads a value from the submitted form                      |
+                | Button name           | Tells the view which button was clicked                    |
+                | Hidden input          | Sends the record id with the form                          |
+                | messages.success()    | Shows a one-time success message                           |
+                | Bootstrap modal       | Popup window opened by data-bs-toggle and data-bs-target   |
+                | QuerySet              | Collection of records, lazy                                |
+                | redirect()            | Used after saving to avoid duplicates on refresh           |
+
+        Interview Questions On Django Day 11:-
+
+            1. What is CRUD and how is it done in Django?
+                CRUD means Create, Read, Update and Delete. In Django ORM we use create(), all() or filter(), update() and delete().
+
+            2. How do we create a record using the Django ORM?
+                Using the create() method.
+
+                Ex:-
+                    Intern.objects.create(name="Anu", email="anu@gmail.com", phone="9876543210", department="Python")
+
+            3. How do we update a record?
+                We select the record with filter() and call update().
+
+                Ex:-
+                    Intern.objects.filter(id=1).update(name="Anuj")
+
+                Another way is to use get(), change the field and call save().
+
+            4. How do we delete a record?
+                We select the record with filter() and call delete().
+
+                Ex:-
+                    Intern.objects.filter(id=1).delete()
+
+            5. What is the difference between filter() and get()?
+
+                filter() → Returns a QuerySet. It can be empty or have many records.
+                get() → Returns exactly one object. It raises DoesNotExist if none and MultipleObjectsReturned if many.
+
+            6. What is a QuerySet?
+                A QuerySet is a collection of database records returned by methods like all() and filter(). It is lazy, so the database query runs only when the data is used.
+
+            7. What is a Q object and why do we use it?
+                A Q object is used to build complex conditions such as OR, AND and NOT. In the search we use it to look in many fields with OR.
+
+                Ex:-
+                    Q(name__icontains="a") | Q(email__icontains="a")
+
+            8. What is the difference between contains and icontains?
+                contains is case-sensitive. icontains ignores upper and lower case.
+
+            9. How does the view know which button was clicked?
+                Each submit button has a different name attribute. Only the clicked button sends its name, so the view checks it using 'add' in request.POST, 'update' in request.POST, etc.
+
+            10. Why do we use a hidden input with the intern id?
+                It sends the id of the record to the view without showing it. The view uses this id to find which record to update or delete.
+
+            11. What does request.POST.get('name') do?
+                It reads the value of the HTML input that has name="name" from the submitted POST data. It returns None if the key is not present.
+
+            12. What is the messages framework?
+                It shows one-time messages to the user, such as "Intern added successfully!". We add a message using messages.success() and show it in the template using a for loop on messages.
+
+            13. What is a Bootstrap modal and how do we open it?
+                A modal is a popup window. A button opens it using data-bs-toggle="modal" and data-bs-target="#modalId".
+
+            14. Why does every record have a separate modal id?
+                So that the Update or Delete button of a row opens only its own modal with that record's data. The id is made using {{ intern.id }}.
+
+            15. Why should we use redirect() after add, update and delete?
+                So that refreshing the page does not send the same form again and create duplicate records.
+
+            16. Why should delete use the POST method?
+                A normal link uses GET and can delete data by mistake or by a crawler. POST with a csrf token is safer.
+
+            17. What is the difference between using a ModelForm and request.POST.get()?
+                A ModelForm creates the form and validates the data on the server. With request.POST.get() we read the raw values ourselves and Django does not validate them.
+
+            ⭐ Quick Revision
+
+                create() → Add record
+                all() / filter() → Read records
+                filter().update() → Update record
+                filter().delete() → Delete record
+                get() → One record, filter() → QuerySet
+                Q object → OR, AND, NOT conditions
+                icontains → Search ignoring case
+                Button name → Finds the action in request.POST
+                Hidden input → Sends the record id
+                messages.success() → One-time message
+                Bootstrap modal → data-bs-toggle and data-bs-target
+                redirect() → Avoids duplicate records on refresh
+                {% csrf_token %} → Compulsory in POST forms
+
+    -_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-
+
