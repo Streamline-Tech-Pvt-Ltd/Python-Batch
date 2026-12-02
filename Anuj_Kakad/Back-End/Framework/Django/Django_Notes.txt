@@ -5620,3 +5620,589 @@ Django Notes & Interview Questions:-
 
     -_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-
 
+    Internship Day 52(02/12/26):-
+
+        Django Notes: Day 12 - Creating REST APIs Using Django REST Framework:-
+
+            1. Introduction to REST API:-
+
+                * Definition: An API (Application Programming Interface) is a way for one software to get data from another software. A REST API does this over a URL using HTTP methods, and sends the data mostly in JSON format.
+                * In Day 6 and Day 7 we consumed (used) an outside API (Fake Store API) using the requests library.
+                * In Day 12 we created our own API. Our Django project sends the database data as JSON, so other applications (a mobile app, a React or Angular page, Postman) can use it.
+                * Our data now goes out as JSON, not as an HTML page.
+
+                1. Consuming an API vs Creating an API:-
+
+                    | Feature       | Consuming an API (Day 6 and 7)           | Creating an API (Day 12)                      |
+                    |---------------|------------------------------------------|-----------------------------------------------|
+                    | Our Role      | Client (we ask for data)                 | Server (we give data)                         |
+                    | Main Tool     | requests library                         | Django REST Framework                         |
+                    | Data Flow     | Outside API -> Our Django -> Template    | Our Database -> Our API -> Any application    |
+                    | Output        | HTML page                                | JSON data                                     |
+
+                2. What is JSON? :-
+
+                    * JSON (JavaScript Object Notation) is a text format used to send data between applications.
+                    * It looks like Python dictionaries and lists.
+                    * Example:
+                        [
+                            {"id": 1, "name": "Rahul", "age": 21, "city": "Pune"}
+                        ]
+
+                3. HTTP Methods and Status Codes:-
+
+                    | Method | Purpose                | Status Code | Meaning                          |
+                    |--------|------------------------|-------------|----------------------------------|
+                    | GET    | Read (get) data        | 200         | OK, request is successful        |
+                    | POST   | Create new data        | 201         | Created, new data is saved       |
+                    | PUT    | Update existing data   | 400         | Bad Request, wrong data sent     |
+                    | DELETE | Delete data            | 404         | Not Found, wrong URL or id       |
+                    |        |                        | 405         | Method Not Allowed               |
+                    |        |                        | 500         | Server error                     |
+
+                    Note:
+                        In Day 12 we created only the GET method (to display data). The other methods will be covered later.
+
+            2. Django REST Framework (DRF):-
+
+                * Definition: Django REST Framework is an external library (toolkit) used to build Web APIs easily in Django.
+                * It is not part of Django. We must install it and add it to INSTALLED_APPS.
+
+                1. Why Do We Use DRF? :-
+
+                    * It converts database data into JSON easily (serializers).
+                    * It gives ready-made decorators and classes for API views.
+                    * It gives a Browsable API (a web page to test the API in the browser).
+                    * It supports authentication, permissions and many other features.
+                    * It saves a lot of time compared to writing JSON code manually.
+
+                2. Important Parts of DRF Used Today:-
+
+                    | Part                           | Purpose                                                    |
+                    |--------------------------------|------------------------------------------------------------|
+                    | serializers.ModelSerializer    | Converts model data into Python data (and back)            |
+                    | @api_view(['GET'])             | Makes a normal function an API view                        |
+                    | Response                       | Sends the data as JSON (or other format) to the client     |
+
+            3. Steps to Create a REST API:-
+
+                Step 1: Install Django REST Framework.
+
+                    Run in terminal (virtual environment must be active):
+
+                    Command:
+                        pip install djangorestframework
+
+                Step 2: Create the application and register both the application and rest_framework.
+
+                    Run in terminal, inside the project directory (where manage.py is present):
+
+                    Command:
+                        python manage.py startapp rest_app
+
+                    File: project_name/settings.py
+
+                        INSTALLED_APPS = [
+                            'django.contrib.admin',
+                            'django.contrib.auth',
+                            'django.contrib.contenttypes',
+                            'django.contrib.sessions',
+                            'django.contrib.messages',
+                            'django.contrib.staticfiles',
+                            'rest_framework',
+                            'rest_app',
+                        ]
+
+                    Here:
+                        * 'rest_framework' is the Django REST Framework app. Without it the Browsable API page does not work.
+                        * 'rest_app' is our application.
+
+                Step 3: Create the model and run migrations.
+
+                Step 4: Register the model in admin.py and add sample data.
+
+                Step 5: Create serializers.py in the application folder.
+
+                Step 6: Write the API view.
+
+                Step 7: Add the URL patterns.
+
+                Step 8: Run the server and test the API.
+
+                Summary of the Steps:
+
+                    | Step   | Work to Do                            | File / Command                              |
+                    |--------|---------------------------------------|---------------------------------------------|
+                    | Step 1 | Install DRF                           | pip install djangorestframework             |
+                    | Step 2 | Create and register apps              | startapp, settings.py (INSTALLED_APPS)      |
+                    | Step 3 | Create model and tables               | models.py, makemigrations, migrate          |
+                    | Step 4 | Register model and add data           | admin.py, createsuperuser, admin panel      |
+                    | Step 5 | Create the serializer                 | rest_app/serializers.py                     |
+                    | Step 6 | Write the API view                    | rest_app/views.py                           |
+                    | Step 7 | Add URLs                              | rest_app/urls.py, project urls.py           |
+                    | Step 8 | Run server and test                   | Browser or Postman                          |
+
+                Folder structure:
+
+                    project_name/
+                    |
+                    |-- manage.py
+                    |
+                    |-- project_name/
+                    |   |-- settings.py
+                    |   |-- urls.py
+                    |
+                    |-- rest_app/
+                        |-- __init__.py
+                        |-- admin.py
+                        |-- apps.py
+                        |-- models.py
+                        |-- serializers.py
+                        |-- tests.py
+                        |-- urls.py
+                        |-- views.py
+                        |-- migrations/
+
+                Note:
+                    * serializers.py is NOT created automatically. We create it manually inside the app folder, like forms.py in Day 10.
+                    * urls.py is also created manually.
+
+            4. Step 3 and 4: Model, Migrations and Admin:-
+
+                File: rest_app/models.py
+
+                    from django.db import models
+
+                    # Create your models here.
+                    class Student(models.Model):
+                        name = models.CharField(max_length=100)
+                        age = models.IntegerField()
+                        city = models.CharField(max_length=100)
+
+                        def __str__(self):
+                            return self.name
+
+                        class Meta:
+                            db_table = 'Student'
+
+                Here:
+                    * Student is the model. It becomes the table named Student because of db_table.
+                    * name, age and city are the columns. The id field is added automatically.
+                    * __str__() shows the student name in the admin panel.
+
+                Note:
+                    * In class, the line # fields=['name','age'] was written as a comment inside class Meta of the model. The option fields does NOT belong to the model Meta. If it is uncommented there, Django shows the error "TypeError: 'class Meta' got invalid attribute(s): fields".
+                    * The option fields belongs to the Meta class of the serializer (explained below).
+
+                Run in terminal, inside the project directory:
+
+                Command:
+                    python manage.py makemigrations
+
+                Output:
+                    Migrations for 'rest_app':
+                      rest_app\migrations\0001_initial.py
+                        + Create model Student
+
+                Command:
+                    python manage.py migrate
+
+                Output:
+                    Applying rest_app.0001_initial... OK
+
+                File: rest_app/admin.py
+
+                    from django.contrib import admin
+
+                    from rest_app.models import Student
+
+                    # Register your models here.
+
+                    admin.site.register(Student)
+
+                Here:
+                    * The model is registered so that we can add sample students from the admin panel (as learned in Day 8).
+                    * Create the admin user using python manage.py createsuperuser, open http://127.0.0.1:8000/admin/ and add some students.
+
+                Sample data added in the admin panel:
+
+                    | id | name   | age | city   |
+                    |----|--------|-----|--------|
+                    | 1  | Rahul  | 21  | Pune   |
+                    | 2  | Sneha  | 22  | Nashik |
+                    | 3  | Amit   | 20  | Nagar  |
+
+            5. Step 5: Serializer:-
+
+                * Definition: A serializer converts model data (database objects) into Python data types such as dictionaries and lists, which can then be changed into JSON. It can also convert incoming data back into objects and validate it.
+                * Serialization means model object -> Python data -> JSON (sending data out).
+                * Deserialization means JSON -> Python data -> model object (receiving data). It will be used when we create POST APIs.
+                * A database object (a Student object) cannot be sent directly as JSON, so a serializer is needed.
+
+                Syntax:
+                    class SerializerName(serializers.ModelSerializer):
+                        class Meta:
+                            model = ModelName
+                            fields = '__all__'
+
+                Example:
+
+                    File: rest_app/serializers.py (create this file manually)
+
+                        from rest_framework import serializers
+                        from rest_app.models import Student
+
+                        class StudentSerializer(serializers.ModelSerializer):
+                            class Meta:
+                                model = Student
+                                fields = '__all__'
+
+                Here:
+                    * serializers is imported from rest_framework.
+                    * Student is imported from models.py because the serializer is created from this model.
+                    * StudentSerializer is the name of our serializer class.
+                    * ModelSerializer is the parent class. It creates the serializer fields automatically from the model fields.
+                    * class Meta gives extra information to the serializer.
+                    * model = Student tells which model is used.
+                    * fields = '__all__' means all model fields (id, name, age and city) are included in the output.
+
+                Ways to Choose Fields:
+
+                    | Option                       | Meaning                                    | Output                                     |
+                    |------------------------------|--------------------------------------------|--------------------------------------------|
+                    | fields = '__all__'           | All model fields                           | id, name, age, city                        |
+                    | fields = ['name', 'age']     | Only the listed fields                     | name, age                                  |
+                    | exclude = ['city']           | All fields except the listed ones          | id, name, age                              |
+
+            6. Step 6: The API View:-
+
+                File: rest_app/views.py
+
+                    from django.shortcuts import render
+                    # from requests import Response
+                    from rest_app.models import Student
+                    # Create your views here.
+                    from rest_app.serializers import StudentSerializer
+                    from rest_framework.decorators import api_view
+                    from rest_framework.response import Response
+
+
+                    @api_view(['GET'])
+                    def display_student(request):
+                        student_data = Student.objects.all()
+                        serializer = StudentSerializer(student_data, many=True)
+                        return Response(serializer.data)
+
+                Here:
+                    * Student and StudentSerializer are imported from our own application files.
+                    * api_view is imported from rest_framework.decorators.
+                    * Response is imported from rest_framework.response. It is the DRF Response class.
+                    * The line # from requests import Response is commented. That Response belongs to the requests library (Day 6) and must NOT be used in a DRF view.
+                    * render is imported by default, but it is not used here because we do not send an HTML page.
+                    * @api_view(['GET']) is a decorator. It changes the normal function into a DRF API view. The list ['GET'] shows the HTTP methods allowed. If another method (such as POST) is used, DRF returns 405 Method Not Allowed.
+                    * display_student(request) is the view function. request is the DRF request object.
+                    * Student.objects.all() gets all the records of the Student table as a QuerySet.
+                    * StudentSerializer(student_data, many=True) converts the records into Python data. many=True is needed because we send many records (a QuerySet), not one object.
+                    * serializer.data holds the converted data. It is a list of dictionaries.
+                    * Response(serializer.data) sends the data to the client as JSON. The default status code is 200 (OK).
+
+                Flow of the API Request:
+
+                    Client (Browser or Postman)  --- GET request --->  URL
+                         |
+                         v
+                    display_student() view
+                         |
+                         v
+                    Student.objects.all()  --->  QuerySet from the database
+                         |
+                         v
+                    StudentSerializer(..., many=True)  --->  list of dictionaries
+                         |
+                         v
+                    Response(serializer.data)  --->  JSON sent back to the client
+
+                What @api_view Does:
+
+                    * It accepts only the HTTP methods written in the list.
+                    * It gives a DRF request object (request.data is available for POST later).
+                    * It makes the Response work properly (JSON output and Browsable API).
+                    * Without @api_view, returning a DRF Response gives the error "accepted_renderer not set on Response".
+
+                many=True vs Single Object:
+
+                    | Case                  | Code                                              |
+                    |-----------------------|---------------------------------------------------|
+                    | Many records          | StudentSerializer(Student.objects.all(), many=True) |
+                    | One record            | StudentSerializer(Student.objects.get(id=1))      |
+
+            7. Step 7: URL Patterns:-
+
+                File: rest_app/urls.py (create this file manually)
+
+                    from django.urls import path
+                    from . import views
+
+                    urlpatterns = [
+                        path('display_student/', views.display_student, name='display_student'),
+                    ]
+
+                File: project_name/urls.py
+
+                    from django.contrib import admin
+                    from django.urls import path, include
+
+                    urlpatterns = [
+                        path('admin/', admin.site.urls),
+                        path('rest_app/', include('rest_app.urls')),
+                    ]
+
+                Here:
+                    * 'rest_app/' is the prefix and 'display_student/' is the route.
+                    * Final URL = http://127.0.0.1:8000/rest_app/display_student/
+
+            8. Step 8: Run and Test the API:-
+
+                Run in terminal, inside the project directory:
+
+                Command:
+                    python manage.py runserver
+
+                1. Testing in the Browser:-
+
+                    Open in browser:
+                        http://127.0.0.1:8000/rest_app/display_student/
+
+                    Output (DRF Browsable API page):
+
+                        HTTP 200 OK
+                        Allow: GET, OPTIONS
+                        Content-Type: application/json
+                        Vary: Accept
+
+                        [
+                            {
+                                "id": 1,
+                                "name": "Rahul",
+                                "age": 21,
+                                "city": "Pune"
+                            },
+                            {
+                                "id": 2,
+                                "name": "Sneha",
+                                "age": 22,
+                                "city": "Nashik"
+                            },
+                            {
+                                "id": 3,
+                                "name": "Amit",
+                                "age": 20,
+                                "city": "Nagar"
+                            }
+                        ]
+
+                    Here:
+                        * The browser shows a DRF page with the status line (HTTP 200 OK), the headers and the JSON data.
+                        * Allow: GET, OPTIONS shows the allowed methods.
+                        * Content-Type: application/json shows that the data is in JSON format.
+                        * The output is a list ([ ]) of dictionaries ({ }). Each dictionary is one student.
+                        * If the table has no records, the output is an empty list [].
+                        * The values depend on the data saved in the database.
+
+                2. Testing in Postman:-
+
+                    Postman is a tool used to test APIs without writing code.
+
+                    Steps:
+                        1. Open Postman and create a new request.
+                        2. Select the method GET.
+                        3. Enter the URL http://127.0.0.1:8000/rest_app/display_student/
+                        4. Click Send.
+                        5. The Response area shows the status 200 OK and the data in JSON format.
+
+                    Output in Postman (raw JSON, not the DRF page):
+                        [{"id":1,"name":"Rahul","age":21,"city":"Pune"},{"id":2,"name":"Sneha","age":22,"city":"Nashik"},{"id":3,"name":"Amit","age":20,"city":"Nagar"}]
+
+                3. Testing a Wrong Method:-
+
+                    If we send a POST request to this URL in Postman, the API returns:
+                        405 Method Not Allowed
+
+                    because the view allows only GET.
+
+            9. Difference Between Concepts:-
+
+                1. Difference Between a Normal View and an API View:-
+
+                    | Feature        | Normal Django View (Day 3 to 11)    | API View (Day 12)                        |
+                    |----------------|-------------------------------------|------------------------------------------|
+                    | Decorator      | Not needed                          | @api_view([...])                         |
+                    | Returns        | render() or HttpResponse            | Response(data)                           |
+                    | Output         | HTML page                           | JSON data                                |
+                    | Template       | Needed                              | Not needed                               |
+                    | Used By        | Humans in a browser                 | Other applications and tools             |
+
+                2. Difference Between ModelForm and ModelSerializer:-
+
+                    | Feature       | ModelForm (Day 10)                    | ModelSerializer (Day 12)                   |
+                    |---------------|---------------------------------------|--------------------------------------------|
+                    | Module        | django.forms                          | rest_framework.serializers                 |
+                    | Purpose       | Creates HTML forms and checks input   | Converts model data to JSON data and back  |
+                    | Output        | HTML form fields                      | Python data (dictionaries) for JSON        |
+                    | File          | forms.py                              | serializers.py                             |
+                    | Meta Options  | model, fields                         | model, fields                              |
+
+                3. Difference Between render() and Response():-
+
+                    | Feature      | render()                          | Response()                                  |
+                    |--------------|-----------------------------------|---------------------------------------------|
+                    | Imported From| django.shortcuts                  | rest_framework.response                     |
+                    | Sends        | HTML page from a template         | Data as JSON                                |
+                    | Used In      | Normal views                      | API views                                   |
+                    | Example      | render(request, 'a.html', data)   | Response(serializer.data)                   |
+
+                4. Difference Between Serialization and Deserialization:-
+
+                    | Feature     | Serialization                       | Deserialization                         |
+                    |-------------|-------------------------------------|-----------------------------------------|
+                    | Direction   | Object -> Python data -> JSON       | JSON -> Python data -> Object           |
+                    | Used In     | GET (sending data out)              | POST and PUT (receiving data)           |
+                    | Done Today  | Yes                                 | No (will be done later)                 |
+
+            10. Common Errors:-
+
+                | Error                                                       | Reason                                                              |
+                |-------------------------------------------------------------|---------------------------------------------------------------------|
+                | ModuleNotFoundError: No module named 'rest_framework'       | djangorestframework is not installed in the active environment      |
+                | TemplateDoesNotExist: rest_framework/api.html               | 'rest_framework' is not added in INSTALLED_APPS                     |
+                | AssertionError: .accepted_renderer not set on Response      | @api_view decorator is missing on the view                          |
+                | 405 Method Not Allowed                                      | The request method is not in the @api_view list                     |
+                | TypeError: Object of type Student is not JSON serializable  | A model object is returned without a serializer                     |
+                | AttributeError: 'QuerySet' object has no attribute 'name'   | many=True is missing in the serializer for many records             |
+                | TypeError: 'class Meta' got invalid attribute(s): fields    | fields is written inside the Meta class of the model                |
+                | OperationalError: no such table: Student                    | makemigrations and migrate are not run                              |
+                | Output is an empty list []                                  | No records are added in the Student table                           |
+                | 404 Not Found                                               | Wrong URL or missing prefix rest_app/                               |
+                | Wrong Response class used                                   | requests Response is imported instead of rest_framework.response    |
+
+            11. Important Points for Day 12:-
+
+                * An API lets one application get data from another. A REST API works over URLs and sends data in JSON format.
+                * In Day 6 and 7 we consumed an API. In Day 12 we created our own API.
+                * Django REST Framework (DRF) is an external library. Install it using pip install djangorestframework.
+                * Add 'rest_framework' and our application in INSTALLED_APPS.
+                * serializers.py is created manually inside the application folder.
+                * A serializer converts model objects into Python data that can be sent as JSON.
+                * ModelSerializer creates the fields automatically from the model.
+                * In the serializer Meta class, model gives the model and fields gives the fields to show.
+                * fields = '__all__' includes all fields. A list includes only the listed fields. exclude removes the listed fields.
+                * fields must be written in the serializer Meta, not in the model Meta.
+                * many=True is required when the serializer receives many records (a QuerySet).
+                * serializer.data gives the converted data.
+                * @api_view(['GET']) makes a function an API view and sets the allowed methods.
+                * Response is imported from rest_framework.response. Do not import it from requests.
+                * Response(serializer.data) sends JSON with status 200 by default.
+                * An API view returns data, not an HTML page, so no template is needed.
+                * The API can be tested in the browser (Browsable API) or in Postman.
+                * A method that is not allowed gives the status 405.
+                * Final URL = project prefix + app route, such as /rest_app/display_student/.
+
+            12. Quick Revision:-
+
+                | Concept                  | Key Point                                              |
+                |--------------------------|--------------------------------------------------------|
+                | API                      | Lets one software get data from another                |
+                | REST API                 | API over URL and HTTP methods, data in JSON            |
+                | JSON                     | Text format to send data between applications          |
+                | DRF                      | Django REST Framework, a library to build APIs         |
+                | rest_framework           | Name added in INSTALLED_APPS                           |
+                | Serializer               | Converts model data to Python data and back            |
+                | ModelSerializer          | Serializer created from a model                        |
+                | Meta fields              | '__all__', a list, or exclude                          |
+                | many=True                | Used for many records (QuerySet)                       |
+                | serializer.data          | The converted data                                     |
+                | @api_view(['GET'])       | Makes a function an API view with allowed methods      |
+                | Response                 | DRF class that sends JSON data                         |
+                | 200 OK                   | Request is successful                                  |
+                | 405                      | Method is not allowed                                  |
+                | Postman                  | Tool to test APIs                                      |
+                | Browsable API            | DRF web page to see the API output in the browser      |
+
+        Interview Questions On Django Day 12:-
+
+            1. What is a REST API?
+                A REST API is an API that works over the internet using URLs and HTTP methods such as GET, POST, PUT and DELETE. It usually sends data in JSON format.
+
+            2. What is Django REST Framework?
+                It is an external library used to build Web APIs easily in Django. It gives serializers, API views, Response and a Browsable API.
+
+            3. How do we install and add Django REST Framework in a project?
+                Install it using pip and add 'rest_framework' in INSTALLED_APPS.
+
+                Ex:-
+                    pip install djangorestframework
+
+            4. What is a Serializer?
+                A serializer converts model objects into Python data (and then JSON) and also converts incoming data back into objects with validation.
+
+            5. What is the difference between Serialization and Deserialization?
+
+                Serialization → Object to JSON (sending data).
+                Deserialization → JSON to object (receiving data).
+
+            6. What is ModelSerializer?
+                ModelSerializer is a serializer that creates its fields automatically from a model. We only give the model and the fields in class Meta.
+
+            7. What does fields = '__all__' do?
+                It includes all the model fields in the serializer output. To select some fields, write a list such as fields = ['name', 'age'].
+
+            8. Why do we use many=True in the serializer?
+                When we send many records (a QuerySet), many=True tells the serializer to convert every object in the list. Without it, Django shows an AttributeError.
+
+            9. What does @api_view do?
+                It converts a normal function into a DRF API view. It also sets the allowed HTTP methods, for example @api_view(['GET']).
+
+            10. What happens if we call a GET-only API with the POST method?
+                DRF returns the status 405 Method Not Allowed.
+
+            11. Which Response class do we use in a DRF view?
+                Response from rest_framework.response. It is not the Response of the requests library.
+
+            12. What is the difference between render() and Response()?
+
+                render() → Returns an HTML page from a template.
+                Response() → Returns data as JSON from an API view.
+
+            13. What is serializer.data?
+                It is the converted (serialized) data. For many records it is a list of dictionaries, and Response sends it as JSON.
+
+            14. What is the difference between ModelForm and ModelSerializer?
+
+                ModelForm → Creates HTML forms and validates form data.
+                ModelSerializer → Converts model data to JSON data and back, used in APIs.
+
+            15. What is the Browsable API?
+                It is a web page given by DRF that shows the API output in a browser, so we can test the API without any extra tool.
+
+            16. How do we test an API?
+                In the browser (for GET) or in tools like Postman. In Postman we select the method, enter the URL and click Send.
+
+            17. What is the difference between consuming an API and creating an API?
+
+                Consuming → We get data from another API using requests.
+                Creating → We send our own database data as JSON using DRF.
+
+            ⭐ Quick Revision
+
+                pip install djangorestframework → Install DRF
+                INSTALLED_APPS → Add 'rest_framework'
+                Serializer → Model data to JSON data
+                ModelSerializer + Meta → model, fields
+                many=True → For many records
+                @api_view(['GET']) → API view with allowed methods
+                Response(serializer.data) → Sends JSON
+                200 → OK, 405 → Method not allowed
+                Test → Browser or Postman
+                Day 6 → Consume API, Day 12 → Create API
+
+    -_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-
