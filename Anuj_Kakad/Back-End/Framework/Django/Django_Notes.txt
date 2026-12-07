@@ -6206,3 +6206,593 @@ Django Notes & Interview Questions:-
                 Day 6 → Consume API, Day 12 → Create API
 
     -_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-
+
+    Internship Day 53(03/12/26):-
+
+        Django Notes: Day 13 - Media Files, ImageField and Product Cards:-
+
+            1. Introduction to Media Files:-
+
+                * Definition: Media files are the files uploaded by users or admins while the website is running, such as product images, profile photos and documents.
+                * In Day 9 we used static files (CSS, JS and logo), which are added by the developer. In Day 13 we worked with media files, which are uploaded through the website or the admin panel.
+                * In this task we created a Products model with an image, uploaded product images from the admin panel, and showed the products as cards in the browser.
+                * Django stores the uploaded file in a folder on the computer (media folder). The database stores only the path (name) of the file, not the image itself.
+
+                1. Static Files vs Media Files:-
+
+                    | Feature            | Static Files (Day 9)                     | Media Files (Day 13)                           |
+                    |--------------------|------------------------------------------|------------------------------------------------|
+                    | Added By           | Developer                                | Admin or user (upload)                         |
+                    | Examples           | CSS, JS, logo, icons                     | Product images, profile photos                 |
+                    | URL Setting        | STATIC_URL                               | MEDIA_URL                                      |
+                    | Folder Setting     | STATICFILES_DIRS                         | MEDIA_ROOT                                     |
+                    | Folder Name        | static                                   | media                                          |
+                    | Use in Template    | {% static 'css/main.css' %}              | {{ product.image.url }}                        |
+                    | Stored in Database | No                                       | Yes, only the file path                        |
+                    | Changes            | Only when the developer edits the file   | Whenever a new file is uploaded                |
+
+                2. Steps to Show Product Cards with Images:-
+
+                    Step 1: Install the Pillow library (needed for ImageField).
+                    Step 2: Create the media folder and add MEDIA_URL and MEDIA_ROOT in settings.py.
+                    Step 3: Create the model with an ImageField, then run makemigrations and migrate.
+                    Step 4: Register the model in admin.py and upload products from the admin panel.
+                    Step 5: Write the view display_products().
+                    Step 6: Create the template products.html.
+                    Step 7: Add the URL pattern and the media serving line in urls.py.
+                    Step 8: Run the server and open the page.
+
+                    Summary of the Steps:
+
+                        | Step   | Work to Do                                   | File / Command                            |
+                        |--------|----------------------------------------------|-------------------------------------------|
+                        | Step 1 | Install Pillow                               | pip install pillow                        |
+                        | Step 2 | Media settings and media folder              | settings.py, media/ folder                |
+                        | Step 3 | Model with ImageField and migrations        | models.py, makemigrations, migrate        |
+                        | Step 4 | Register model and upload products           | admin.py, admin panel                     |
+                        | Step 5 | Write the view                               | task_app/views.py                         |
+                        | Step 6 | Create the template                          | task_app/templates/products.html          |
+                        | Step 7 | URL pattern and media serving                | task_app/urls.py, project urls.py         |
+                        | Step 8 | Run the server and open the URL              | Terminal and Browser                      |
+
+                    Folder structure:
+
+                        project_name/
+                        |
+                        |-- manage.py
+                        |
+                        |-- media/
+                        |   |-- shirt.png
+                        |   |-- shorts.png
+                        |   |-- jeans.png
+                        |
+                        |-- project_name/
+                        |   |-- settings.py
+                        |   |-- urls.py
+                        |
+                        |-- task_app/
+                            |-- __init__.py
+                            |-- admin.py
+                            |-- models.py
+                            |-- urls.py
+                            |-- views.py
+                            |-- migrations/
+                            |-- templates/
+                                |-- products.html
+
+                    Note:
+                        * The media folder is created next to manage.py. Django also creates it automatically when the first file is uploaded.
+                        * The uploaded files are saved inside this media folder.
+
+            2. Step 1: Install Pillow:-
+
+                ImageField needs the Pillow library (an image handling library) to check that the uploaded file is a real image.
+
+                Run in terminal (virtual environment must be active):
+
+                Command:
+                    pip install pillow
+
+                Here:
+                    * Without Pillow, Django shows the error "fields.E210: Cannot use ImageField because Pillow is not installed" when we run the server or makemigrations.
+
+            3. Step 2: Media Settings:-
+
+                File: project_name/settings.py
+
+                    MEDIA_URL = '/media/'
+                    MEDIA_ROOT = BASE_DIR / 'media'
+
+                Here:
+                    * MEDIA_URL is the URL prefix used in the browser to open media files. With '/media/', an image is opened at http://127.0.0.1:8000/media/shirt.png
+                    * MEDIA_URL must end with a slash (/).
+                    * MEDIA_ROOT is the folder on the computer where the uploaded files are saved.
+                    * BASE_DIR is the main project folder (where manage.py is present). BASE_DIR / 'media' means the media folder next to manage.py.
+                    * MEDIA_URL is the address for the browser. MEDIA_ROOT is the location on the disk.
+
+            4. Step 3: The Model with ImageField:-
+
+                Syntax:
+                    field_name = models.ImageField(upload_to='folder/')
+
+                Example:
+
+                    File: task_app/models.py
+
+                        from django.db import models
+
+                        # Create your models here.
+
+                        class Products(models.Model):
+                            image = models.ImageField()
+                            product_name = models.CharField(max_length=100)
+                            price = models.IntegerField()
+                            quantity = models.IntegerField()
+
+                            def __str__(self):
+                                return self.product_name
+
+                            class Meta:
+                                db_table = 'Products'
+
+                Here:
+                    * ImageField stores an image. In the database it saves only the file path as text (for example shirt.png).
+                    * The image file itself is saved inside MEDIA_ROOT (the media folder).
+                    * product_name uses CharField for the name, price and quantity use IntegerField for numbers.
+                    * __str__() shows the product name in the admin panel.
+                    * db_table = 'Products' sets the table name.
+
+                Run in terminal, inside the project directory:
+
+                Command:
+                    python manage.py makemigrations
+
+                Output:
+                    Migrations for 'task_app':
+                      task_app\migrations\0001_initial.py
+                        + Create model Products
+
+                Command:
+                    python manage.py migrate
+
+                Output:
+                    Applying task_app.0001_initial... OK
+
+                Note:
+                    The migration file number can differ if the app already has other migrations.
+
+                ImageField Options:
+
+                    | Option               | Purpose                                                         | Example                                  |
+                    |----------------------|-----------------------------------------------------------------|------------------------------------------|
+                    | upload_to            | Sub-folder inside MEDIA_ROOT where the file is saved            | upload_to='products/'                    |
+                    | upload_to (by date)  | Saves files in year and month folders                           | upload_to='products/%Y/%m/'              |
+                    | blank=True           | Image is not compulsory in forms and admin panel                | models.ImageField(blank=True)            |
+                    | null=True            | Database column can be empty                                    | models.ImageField(null=True, blank=True) |
+
+                Better Way (optional improvements):
+
+                    * Use upload_to so the images are kept organized in a sub-folder.
+
+                        image = models.ImageField(upload_to='products/')
+
+                      The file is saved as media/products/shirt.png and the URL is /media/products/shirt.png.
+
+                    * Without upload_to (as in class), every file is saved directly inside the media folder.
+                    * Without blank=True, the image is compulsory in the admin panel. Add blank=True if a product can exist without an image.
+                    * If a file with the same name is uploaded again, Django does not overwrite it. It adds random characters to the new file name (for example shirt_Ab12Cd.png).
+                    * The model name Products is plural. Normally a model name is singular (Product). The admin panel adds an "s" to the model name, so it shows Productss. To show the correct name, add verbose_name_plural = 'Products' inside class Meta.
+
+            5. Step 4: Register the Model and Upload Products:-
+
+                File: task_app/admin.py
+
+                    from django.contrib import admin
+                    from task_app.models import Products
+
+                    # Register your models here.
+
+                    admin.site.register(Products)
+
+                Steps:
+                    1. Run python manage.py createsuperuser (if the admin user is not created yet).
+                    2. Run python manage.py runserver and open http://127.0.0.1:8000/admin/
+                    3. Log in and click Add next to the Products model.
+                    4. Click Choose File and select an image, then enter the product name, price and quantity.
+                    5. Click Save.
+
+                Sample data:
+
+                    | image      | product_name | price | quantity |
+                    |------------|--------------|-------|----------|
+                    | shirt.png  | Shirt        | 500   | 5        |
+                    | shorts.png | Shorts       | 1000  | 2        |
+                    | jeans.png  | Jeans        | 700   | 1        |
+
+                Here:
+                    * The admin panel shows a file upload box for the ImageField.
+                    * After saving, the image file is copied into the media folder and its name is saved in the database.
+
+            6. Step 5: The View:-
+
+                File: task_app/views.py
+
+                    from django.shortcuts import render
+                    from task_app.models import Products
+
+
+                    # Create your views here.
+
+
+                    def display_products(request):
+                        products = Products.objects.all()
+                        return render(request, 'products.html', {'products': products})
+
+                Here:
+                    * render is imported from django.shortcuts and Products is imported from our models.py.
+                    * Products.objects.all() gets all the products from the table as a QuerySet.
+                    * {'products': products} sends the QuerySet to the template using the key 'products'.
+                    * render() shows the template products.html.
+
+            7. Step 6: The Template:-
+
+                File: task_app/templates/products.html
+
+                    <!DOCTYPE html>
+                    <html lang="en">
+                    <head>
+                        <meta charset="UTF-8">
+                        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                        <title>Choose Your Product</title>
+                        <style>
+                        * {
+                            box-sizing: border-box;
+                        }
+
+                        body {
+                            margin: 0;
+                            padding: 32px 16px;
+                            background: #FF9FC7;
+                            color: #36415A;
+                            font-family: Arial, sans-serif;
+                        }
+
+                        h1 {
+                            margin: 0 0 28px;
+                            text-align: center;
+                            font-size: 2rem;
+                        }
+
+                        .product-grid {
+                            display: grid;
+                            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+                            gap: 50px;
+                            width: 100%;
+                            max-width: 1300px;
+                            margin: 0 auto;
+                        }
+
+                        .product-card {
+                            overflow: hidden;
+                            padding-bottom: 20px;
+                            background: #F29191;
+                            border: 1px solid #3E0F8D;
+                            border-radius: 14px;
+                            box-shadow: 0 5px 18px rgba(28, 39, 50, 0.08);
+                            transition: transform 0.2s ease, box-shadow 0.2s ease;
+                        }
+
+                        .product-card:hover {
+                            transform: translateY(-5px);
+                            box-shadow: 0 12px 26px rgba(28, 39, 50, 0.14);
+                        }
+
+                        .product-image {
+                            display: block;
+                            width: 100%;
+                            height: 210px;
+                            object-fit: cover;
+                            background: #FFCB56;
+                        }
+
+                        .product-name {
+                            margin: 18px 18px 8px;
+                            font-size: 1.2rem;
+                        }
+
+                        .product-price,
+                        .product-quantity {
+                            margin: 8px 18px;
+                            color: #5b6573;
+                        }
+
+                        .product-price {
+                            color: #16794b;
+                            font-size: 1.1rem;
+                            font-weight: bold;
+                        }
+                    </style>
+                    </head>
+                    <body>
+                        <h1>Choose Your Product</h1>
+                        <div class="product-grid">
+                        {% for product in products %}
+                            <article class="product-card">
+                                {% if product.image %}
+                                    <img class="product-image" src="{{ product.image.url }}" alt="{{ product.product_name }}">
+                                {% endif %}
+
+                                <h2 class="product-name">{{ product.product_name }}</h2>
+                                <p class="product-price">Price: ${{ product.price }}</p>
+                                <p class="product-quantity">Quantity: {{ product.quantity }}</p>
+                            </article>
+                        {% empty %}
+                            <p>No products are available.</p>
+                        {% endfor %}
+                    </div>
+                    </body>
+                    </html>
+
+                Here (Template Part):
+                    * {% for product in products %} takes one product at a time. One <article> card is created for every product.
+                    * {{ product.image.url }} gives the browser address of the image. It joins MEDIA_URL and the saved file name, for example /media/shirt.png.
+                    * {% if product.image %} checks that the product has an image. If a product has no image, writing product.image.url would show the error "The 'image' attribute has no file associated with it". The if tag avoids this.
+                    * alt="{{ product.product_name }}" is the text shown if the image does not load.
+                    * {{ product.product_name }}, {{ product.price }} and {{ product.quantity }} show the other fields.
+                    * {% empty %} is used inside a for loop. Its content is shown only when the list has no items. Here it shows "No products are available." when the table is empty.
+                    * {% endfor %} closes the loop.
+                    * The $ sign before {{ product.price }} is plain text for the currency symbol. It can be changed to any symbol.
+
+                Syntax of for with empty:
+                    {% for item in list %}
+                        statements
+                    {% empty %}
+                        statements when the list is empty
+                    {% endfor %}
+
+                Here (CSS Part):
+
+                    | CSS Code                                      | Purpose                                                       |
+                    |-----------------------------------------------|---------------------------------------------------------------|
+                    | * { box-sizing: border-box; }                 | Padding and border are included in the width of an element    |
+                    | display: grid                                 | Places the cards in a grid (rows and columns)                 |
+                    | repeat(auto-fit, minmax(230px, 1fr))          | Makes as many columns as fit, each at least 230px wide        |
+                    | gap: 50px                                     | Space between the cards                                       |
+                    | max-width: 1300px; margin: 0 auto             | Limits the width and keeps the grid in the centre             |
+                    | border-radius                                 | Rounded corners of the card                                   |
+                    | box-shadow                                    | Shadow around the card                                        |
+                    | overflow: hidden                              | Keeps the image inside the rounded corners                    |
+                    | object-fit: cover                             | Fills the image box without stretching the image              |
+                    | .product-card:hover { transform: ... }        | Lifts the card a little when the mouse is over it             |
+                    | transition                                    | Makes the hover effect smooth                                 |
+
+            8. Step 7: URL Patterns and Serving Media Files:-
+
+                File: task_app/urls.py
+
+                    from django.urls import path
+                    from . import views
+
+                    urlpatterns = [
+                        path('display_products/', views.display_products, name='display_products'),
+                    ]
+
+                File: project_name/urls.py
+
+                    from django.conf import settings
+                    from django.conf.urls.static import static
+                    from django.contrib import admin
+                    from django.urls import path, include
+
+                    urlpatterns = [
+                        path('admin/', admin.site.urls),
+                        path('task_app/', include('task_app.urls')),
+                    ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
+                Here:
+                    * settings is imported from django.conf. It gives access to the values of settings.py.
+                    * static is imported from django.conf.urls.static.
+                    * static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT) creates a URL pattern that serves the files of the media folder when a request starts with /media/.
+                    * This line is needed because Django does NOT serve media files automatically (static files are served automatically by runserver, media files are not). Without it, the image URL gives a 404 error and the image is broken.
+                    * This line works only in development (DEBUG = True). When DEBUG is False, it adds nothing.
+                    * In production, the web server (such as Nginx or Apache) serves the media folder.
+
+            9. Step 8: Run and Output:-
+
+                Run in terminal, inside the project directory:
+
+                Command:
+                    python manage.py runserver
+
+                Open in browser (the starting part depends on include() in the project urls.py):
+                    http://127.0.0.1:8000/task_app/display_products/
+
+                The browser shows:
+                    * The heading "Choose Your Product" in the centre.
+                    * One card for every product in a grid. Each card has the product image, the name, "Price: $500" and "Quantity: 5" (values come from the database).
+                    * The card moves up a little when the mouse is placed over it.
+                    * If there are no products, the message "No products are available." is shown.
+
+                In the page source, the image tag becomes:
+                    <img class="product-image" src="/media/shirt.png" alt="Shirt">
+
+                To check a media file directly, open its URL:
+                    http://127.0.0.1:8000/media/shirt.png
+
+                ImageField Attributes:
+
+                    | Attribute                  | Gives                                                    | Example                              |
+                    |----------------------------|----------------------------------------------------------|--------------------------------------|
+                    | product.image              | The file object (shows the file name when printed)       | shirt.png                            |
+                    | product.image.name         | The file name with the upload_to folder                  | shirt.png or products/shirt.png      |
+                    | product.image.url          | The browser address of the file (MEDIA_URL + name)       | /media/shirt.png                     |
+                    | product.image.path         | The full location of the file on the disk                | C:\project_name\media\shirt.png      |
+
+                    Note:
+                        In the src of <img>, we must use product.image.url. Writing only {{ product.image }} gives the file name and the image will not load.
+
+            10. Difference Between Concepts:-
+
+                1. Difference Between FileField and ImageField:-
+
+                    | Feature         | FileField                             | ImageField                                    |
+                    |-----------------|---------------------------------------|-----------------------------------------------|
+                    | Stores          | Any file (PDF, DOC, ZIP, image)       | Only image files                              |
+                    | Pillow Needed   | No                                    | Yes                                           |
+                    | Checks Image    | No                                    | Yes, checks that the file is a valid image    |
+                    | Common Options  | upload_to                             | upload_to                                     |
+
+                2. Difference Between MEDIA_URL and MEDIA_ROOT:-
+
+                    | Feature      | MEDIA_URL                                 | MEDIA_ROOT                                   |
+                    |--------------|-------------------------------------------|----------------------------------------------|
+                    | Meaning      | URL prefix used in the browser            | Folder on the computer where files are saved |
+                    | Example      | '/media/'                                 | BASE_DIR / 'media'                           |
+                    | Used By      | Template ({{ product.image.url }})        | Django when saving an uploaded file          |
+
+                3. Difference Between product.image and product.image.url:-
+
+                    | Feature      | {{ product.image }}               | {{ product.image.url }}                    |
+                    |--------------|-----------------------------------|--------------------------------------------|
+                    | Shows        | File name (shirt.png)             | Full browser path (/media/shirt.png)       |
+                    | Use in img   | Image does not load               | Image loads correctly                      |
+
+            11. Common Errors:-
+
+                | Error                                                           | Reason                                                              |
+                |-----------------------------------------------------------------|---------------------------------------------------------------------|
+                | fields.E210: Cannot use ImageField because Pillow is not installed | Pillow is not installed (pip install pillow)                     |
+                | Image is broken and the terminal shows 404 for /media/...       | Media serving line is missing in project urls.py or DEBUG is False  |
+                | ValueError: The 'image' attribute has no file associated        | A product has no image and the template uses .url without {% if %}  |
+                | This field is required (in the admin panel image field)         | blank=True is not given in the ImageField                           |
+                | Image is saved in a wrong folder                                | MEDIA_ROOT is wrong or upload_to is not as expected                 |
+                | Image does not load but the file name is shown                  | {{ product.image }} is used instead of {{ product.image.url }}      |
+                | NameError: name 'settings' is not defined (urls.py)             | from django.conf import settings is missing                         |
+                | NameError: name 'static' is not defined (urls.py)               | from django.conf.urls.static import static is missing               |
+                | OperationalError: no such table: Products                       | makemigrations and migrate are not run                              |
+                | TemplateDoesNotExist: products.html                             | The file is not inside the templates folder of the app              |
+                | Admin shows the name Productss                                  | Admin adds "s" to the plural model name (use verbose_name_plural)   |
+
+            12. Important Points for Day 13:-
+
+                * Media files are uploaded by the admin or users, such as product images and profile photos.
+                * Static files are added by the developer. Media files are added while the site runs.
+                * ImageField stores an image. It needs the Pillow library (pip install pillow).
+                * The database stores only the file path. The image file is saved in the media folder.
+                * MEDIA_URL is the URL prefix for the browser. It must end with a slash.
+                * MEDIA_ROOT is the folder on the disk where uploaded files are saved.
+                * upload_to saves the files in a sub-folder of MEDIA_ROOT.
+                * Add blank=True if the image is not compulsory.
+                * Use product.image.url in the src of the <img> tag.
+                * Use {% if product.image %} before using .url, so that a product without an image does not give an error.
+                * {% empty %} inside a for loop shows a message when the list is empty.
+                * Media files must be served by adding static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT) in the project urls.py during development.
+                * This serving line works only when DEBUG = True. In production, the web server serves media files.
+                * Django does not overwrite an existing file. It adds random characters to the new file name.
+                * Files are uploaded easily from the admin panel. In our own HTML forms, the form needs enctype="multipart/form-data" (will be used when we upload files from our own page).
+                * CSS Grid with repeat(auto-fit, minmax(230px, 1fr)) creates a responsive card layout.
+
+            13. Quick Revision:-
+
+                | Concept                | Key Point                                                 |
+                |------------------------|-----------------------------------------------------------|
+                | Media Files            | Files uploaded by admin or users                          |
+                | ImageField             | Model field to store an image                             |
+                | Pillow                 | Library needed for ImageField                             |
+                | MEDIA_URL              | URL prefix for media files, such as '/media/'             |
+                | MEDIA_ROOT             | Folder on the disk where media files are saved            |
+                | upload_to              | Sub-folder inside MEDIA_ROOT                              |
+                | product.image.url      | Browser address of the image                              |
+                | {% if product.image %} | Avoids error when no image is available                   |
+                | {% empty %}            | Shown when the for loop list is empty                     |
+                | static(MEDIA_URL, ...) | Serves media files in development (DEBUG = True)          |
+                | Database               | Stores only the file path of the image                    |
+                | CSS Grid               | Places the cards in rows and columns                      |
+                | object-fit: cover      | Fits the image without stretching                         |
+
+        Interview Questions On Django Day 13:-
+
+            1. What are Media Files in Django?
+                Media files are files uploaded by the admin or users while the website runs, such as product images, profile photos and documents.
+
+            2. What is the difference between Static Files and Media Files?
+
+                Static Files → Added by the developer (CSS, JS, logo). Uses STATIC_URL.
+                Media Files → Uploaded by users or admin (images, documents). Uses MEDIA_URL and MEDIA_ROOT.
+
+            3. What is ImageField?
+                ImageField is a model field used to store an image. It saves the file in the media folder and stores the file path in the database.
+
+            4. Which library is required for ImageField?
+                Pillow.
+
+                Ex:-
+                    pip install pillow
+
+            5. What are MEDIA_URL and MEDIA_ROOT?
+                MEDIA_URL is the URL prefix used in the browser to open media files. MEDIA_ROOT is the folder on the computer where uploaded files are saved.
+
+                Ex:-
+                    MEDIA_URL = '/media/'
+                    MEDIA_ROOT = BASE_DIR / 'media'
+
+            6. What does the database store for an ImageField?
+                It stores only the file path (name) as text. The image file itself is stored in the media folder.
+
+            7. What is upload_to in ImageField?
+                It decides the sub-folder inside MEDIA_ROOT where the file is saved.
+
+                Ex:-
+                    image = models.ImageField(upload_to='products/')
+
+            8. How do we show an uploaded image in a template?
+                We use the url attribute of the field in the src of the img tag.
+
+                Ex:-
+                    <img src="{{ product.image.url }}" alt="{{ product.product_name }}">
+
+            9. Why do we write {% if product.image %} before showing the image?
+                If a product has no image, using .url gives an error. The if tag shows the image only when a file is available.
+
+            10. Why is the image broken even after uploading it?
+                In development, Django does not serve media files automatically. We must add static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT) to the urls.py. It works only when DEBUG is True.
+
+            11. How are media files served in production?
+                The web server (such as Nginx or Apache) or a storage service serves the media folder. Django does not serve them.
+
+            12. What is {% empty %} in a for loop?
+                It shows a message when the list has no items.
+
+                Ex:-
+                    {% for product in products %}
+                        ...
+                    {% empty %}
+                        <p>No products are available.</p>
+                    {% endfor %}
+
+            13. What is the difference between product.image and product.image.url?
+                product.image gives the file name. product.image.url gives the full browser address (MEDIA_URL + file name), which must be used in the img tag.
+
+            14. How do we upload images in Django?
+                The easiest way is the admin panel, which gives a file upload box for an ImageField. In our own HTML form we need enctype="multipart/form-data".
+
+            15. What happens if we upload a file with the same name again?
+                Django does not overwrite the old file. It adds random characters to the new file name.
+
+            16. What is the difference between FileField and ImageField?
+                FileField stores any type of file. ImageField stores only images, checks that the file is a valid image and needs Pillow.
+
+            ⭐ Quick Revision
+
+                Media files → Uploaded by admin or users
+                ImageField → Needs Pillow, stores file path in the database
+                MEDIA_URL → Browser prefix, '/media/'
+                MEDIA_ROOT → Folder on disk where files are saved
+                upload_to → Sub-folder inside MEDIA_ROOT
+                product.image.url → Use in the src of img
+                {% if product.image %} → Avoids error for no image
+                {% empty %} → Message for an empty list
+                static(MEDIA_URL, document_root=MEDIA_ROOT) → Serves media in development
+                Static vs Media → Developer files vs uploaded files
+
+    -_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-
