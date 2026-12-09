@@ -7458,3 +7458,665 @@ Django Notes & Interview Questions:-
                 Test in Postman → Body, raw, JSON
 
     -_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-
+
+    Internship Day 54(04/12/26):-
+
+        Django Notes: Day 14 - REST API CRUD Operations (POST, PUT, PATCH and DELETE):-
+
+            1. Introduction to REST API CRUD:-
+
+                * In Day 12 we created an API with only the GET method to display the students.
+                * In Day 14 we completed all CRUD operations in the API: add a student (POST), update a student fully (PUT), update a student partly (PATCH) and delete a student (DELETE).
+                * Now other applications (a React page, a mobile app, Postman) can read, add, change and delete our database data using the API.
+                * We used the same Django REST Framework tools: serializer, @api_view and Response. New things in Day 14 are request.data, serializer.is_valid(), serializer.save(), serializer.errors, partial=True, status codes and the <int:pk> URL.
+
+                1. HTTP Methods and CRUD Operations:-
+
+                    | CRUD Operation | HTTP Method | View Function              | URL                               | Success Status |
+                    |----------------|-------------|----------------------------|-----------------------------------|----------------|
+                    | Read           | GET         | display_student            | display_student/                  | 200 OK         |
+                    | Create         | POST        | add_student                | add_student/                      | 201 Created    |
+                    | Update (full)  | PUT         | update_student             | update_student/<id>/              | 200 OK         |
+                    | Update (part)  | PATCH       | partial_update_student     | partial_update_student/<id>/      | 200 OK         |
+                    | Delete         | DELETE      | delete_student             | delete_student/<id>/              | 204 No Content |
+
+                2. Status Codes Used in the API:-
+
+                    | Code | Name             | Meaning                                                       |
+                    |------|------------------|---------------------------------------------------------------|
+                    | 200  | OK               | Request is successful                                         |
+                    | 201  | Created          | A new record is created successfully                          |
+                    | 204  | No Content       | Request is successful, nothing is sent back (used for delete) |
+                    | 400  | Bad Request      | The data sent by the client is wrong or incomplete            |
+                    | 404  | Not Found        | The record or the URL is not found                            |
+                    | 405  | Method Not Allowed | The HTTP method is not allowed for this view                |
+                    | 415  | Unsupported Media Type | The data is not sent in a supported format (not JSON)   |
+
+            2. Setup of the Project:-
+
+                The setup is the same as Day 12. Only the application name is rm_app.
+
+                Run in terminal (virtual environment must be active):
+
+                Command:
+                    pip install djangorestframework
+
+                Run in terminal, inside the project directory (where manage.py is present):
+
+                Command:
+                    python manage.py startapp rm_app
+
+                File: project_name/settings.py
+
+                    INSTALLED_APPS = [
+                        'django.contrib.admin',
+                        'django.contrib.auth',
+                        'django.contrib.contenttypes',
+                        'django.contrib.sessions',
+                        'django.contrib.messages',
+                        'django.contrib.staticfiles',
+                        'rest_framework',
+                        'rm_app',
+                    ]
+
+                Folder structure:
+
+                    project_name/
+                    |
+                    |-- manage.py
+                    |
+                    |-- project_name/
+                    |   |-- settings.py
+                    |   |-- urls.py
+                    |
+                    |-- rm_app/
+                        |-- __init__.py
+                        |-- admin.py
+                        |-- apps.py
+                        |-- models.py
+                        |-- serializers.py
+                        |-- tests.py
+                        |-- urls.py
+                        |-- views.py
+                        |-- migrations/
+
+                1. The Model:-
+
+                    File: rm_app/models.py
+
+                        from django.db import models
+
+                        # Create your models here.
+
+
+                        class Student(models.Model):
+                            name = models.CharField(max_length=100)
+                            age = models.IntegerField()
+                            city = models.CharField(max_length=100)
+
+                            def __str__(self):
+                                return self.name
+
+                            class Meta:
+                                db_table = 'Student'
+
+                    Run in terminal, inside the project directory:
+
+                    Command:
+                        python manage.py makemigrations
+
+                    Output:
+                        Migrations for 'rm_app':
+                          rm_app\migrations\0001_initial.py
+                            + Create model Student
+
+                    Command:
+                        python manage.py migrate
+
+                    Output:
+                        Applying rm_app.0001_initial... OK
+
+                2. The Serializer:-
+
+                    File: rm_app/serializers.py (create this file manually)
+
+                        from rest_framework import serializers
+                        from rm_app.models import Student
+
+
+                        class StudentSerializer(serializers.ModelSerializer):
+                            class Meta:
+                                model = Student
+                                fields = '__all__'
+
+                    Here:
+                        * ModelSerializer creates the fields id, name, age and city automatically from the model.
+                        * The id field is read-only. It is created by the database, so we never send it in the data.
+                        * The same serializer is used for all operations (read, add and update).
+
+            3. The Views:-
+
+                File: rm_app/views.py
+
+                    from rm_app.models import Student
+                    from rm_app.serializers import StudentSerializer
+                    from rest_framework.decorators import api_view
+                    from rest_framework.response import Response
+
+
+                    # http://127.0.0.1:8000/rest_app/display_student/
+                    @api_view(['GET'])
+                    def display_student(request):
+                        student_data = Student.objects.all()
+                        serializer = StudentSerializer(student_data, many=True)
+                        return Response(serializer.data)
+
+
+                    # http://127.0.0.1:8000/rest_app/add_student/
+                    @api_view(['POST'])
+                    def add_student(request):
+                        serializer = StudentSerializer(data=request.data)
+                        if serializer.is_valid():
+                            serializer.save()
+                            return Response(serializer.data, status=201)   # Created
+                        return Response(serializer.errors, status=400)     # Bad Request
+
+
+                    # http://127.0.0.1:8000/rest_app/update_student/1/
+                    @api_view(['PUT'])
+                    def update_student(request, pk):
+                        try:
+                            student = Student.objects.get(pk=pk)
+                        except Student.DoesNotExist:
+                            return Response(status=404)                    # Not Found
+
+                        serializer = StudentSerializer(student, data=request.data)
+                        if serializer.is_valid():
+                            serializer.save()
+                            return Response(serializer.data)
+                        return Response(serializer.errors, status=400)     # Bad Request
+
+
+                    # http://127.0.0.1:8000/rest_app/partial_update_student/1/
+                    @api_view(['PATCH'])
+                    def partial_update_student(request, pk):
+                        try:
+                            student = Student.objects.get(pk=pk)
+                        except Student.DoesNotExist:
+                            return Response(status=404)                    # Not Found
+
+                        serializer = StudentSerializer(student, data=request.data, partial=True)
+                        if serializer.is_valid():
+                            serializer.save()
+                            return Response(serializer.data)
+                        return Response(serializer.errors, status=400)     # Bad Request
+
+
+                    # http://127.0.0.1:8000/rest_app/delete_student/1/
+                    @api_view(['DELETE'])
+                    def delete_student(request, pk):
+                        try:
+                            student = Student.objects.get(pk=pk)
+                        except Student.DoesNotExist:
+                            return Response(status=404)                    # Not Found
+
+                        student.delete()
+                        return Response(status=204)                        # No Content
+
+                Notes (changes made from the class code):
+                    * In class, the delete_student view had no try-except. If the id does not exist, Student.objects.get() raises DoesNotExist and the API fails with a 500 server error. The try-except block (same as in the update views) returns a proper 404 Not Found.
+                    * In class, the comment for status=201 was "status ok". The correct meaning of 201 is Created (a new record is saved). 200 is OK.
+                    * The duplicate import lines (from django.shortcuts import render, written twice) and the unused commented requests import are removed. render is not needed in an API.
+                    * The comment about 404 was written beside the add_student code. The add_student view returns 400 for wrong data. 404 is used when a record is not found (update and delete).
+
+                Here (Common to All Views):
+                    * api_view is imported from rest_framework.decorators and Response from rest_framework.response.
+                    * @api_view(['POST']) allows only the POST method for that view. Any other method returns 405 Method Not Allowed.
+                    * request.data holds the data sent by the client (JSON or form data).
+                    * A serializer with data=... is used to receive and check incoming data. This is deserialization.
+
+            4. The POST Method: add_student (Create):-
+
+                Code:
+                    @api_view(['POST'])
+                    def add_student(request):
+                        serializer = StudentSerializer(data=request.data)
+                        if serializer.is_valid():
+                            serializer.save()
+                            return Response(serializer.data, status=201)
+                        return Response(serializer.errors, status=400)
+
+                Here:
+                    * StudentSerializer(data=request.data) creates a serializer filled with the incoming data.
+                    * serializer.is_valid() checks the data. It returns True if all the fields are correct (name, age and city present and in the right type).
+                    * serializer.save() saves a new record in the database. Because no existing object is given to the serializer, save() creates a new one (INSERT).
+                    * Response(serializer.data, status=201) sends the saved record (with its new id) back to the client with the status 201 Created.
+                    * serializer.errors holds the error messages when the data is not valid.
+                    * Response(serializer.errors, status=400) sends the errors back with the status 400 Bad Request. The record is not saved.
+
+                Flow of the POST Request:
+
+                    Client sends JSON data (POST)
+                         |
+                         v
+                    request.data  --->  StudentSerializer(data=request.data)
+                         |
+                         v
+                    is_valid() ?
+                      |-- True  --> save() --> record added --> Response(data, 201 Created)
+                      |-- False --> Response(errors, 400 Bad Request)
+
+                Output (Postman):
+
+                    Request:
+                        Method : POST
+                        URL    : http://127.0.0.1:8000/rest_app/add_student/
+                        Body   : raw, JSON
+                            {
+                                "name": "Rahul",
+                                "age": 21,
+                                "city": "Pune"
+                            }
+
+                    Response:
+                        Status : 201 Created
+                            {
+                                "id": 1,
+                                "name": "Rahul",
+                                "age": 21,
+                                "city": "Pune"
+                            }
+
+                    Request with wrong data:
+                        Body   :
+                            {
+                                "name": "Rahul"
+                            }
+
+                    Response:
+                        Status : 400 Bad Request
+                            {
+                                "age": ["This field is required."],
+                                "city": ["This field is required."]
+                            }
+
+            5. The PUT Method: update_student (Full Update):-
+
+                Code:
+                    @api_view(['PUT'])
+                    def update_student(request, pk):
+                        try:
+                            student = Student.objects.get(pk=pk)
+                        except Student.DoesNotExist:
+                            return Response(status=404)
+
+                        serializer = StudentSerializer(student, data=request.data)
+                        if serializer.is_valid():
+                            serializer.save()
+                            return Response(serializer.data)
+                        return Response(serializer.errors, status=400)
+
+                Here:
+                    * pk (primary key) is the extra parameter of the view. It receives the id from the URL (update_student/1/).
+                    * Student.objects.get(pk=pk) gets the one student whose primary key is pk.
+                    * except Student.DoesNotExist handles the case when no student has that id. The view returns 404 Not Found.
+                    * StudentSerializer(student, data=request.data) gives both the existing object and the new data. Because an object is given, serializer.save() updates that record (UPDATE) and does not create a new one.
+                    * PUT replaces the whole record, so ALL the fields (name, age and city) must be sent. A missing field gives 400 Bad Request.
+                    * Response(serializer.data) sends the updated record. The default status is 200 OK.
+
+                Output (Postman):
+
+                    Request:
+                        Method : PUT
+                        URL    : http://127.0.0.1:8000/rest_app/update_student/1/
+                        Body   : raw, JSON
+                            {
+                                "name": "Rahul Patil",
+                                "age": 22,
+                                "city": "Mumbai"
+                            }
+
+                    Response:
+                        Status : 200 OK
+                            {
+                                "id": 1,
+                                "name": "Rahul Patil",
+                                "age": 22,
+                                "city": "Mumbai"
+                            }
+
+                    Request with an id that does not exist (for example update_student/99/):
+                        Status : 404 Not Found
+
+            6. The PATCH Method: partial_update_student (Partial Update):-
+
+                Code:
+                    @api_view(['PATCH'])
+                    def partial_update_student(request, pk):
+                        try:
+                            student = Student.objects.get(pk=pk)
+                        except Student.DoesNotExist:
+                            return Response(status=404)
+
+                        serializer = StudentSerializer(student, data=request.data, partial=True)
+                        if serializer.is_valid():
+                            serializer.save()
+                            return Response(serializer.data)
+                        return Response(serializer.errors, status=400)
+
+                Here:
+                    * The code is the same as PUT except partial=True in the serializer.
+                    * partial=True tells the serializer that the fields are not compulsory. Only the fields that are sent are checked and changed. The other fields keep their old values.
+                    * Without partial=True, sending only one field gives 400 Bad Request because the other fields are required.
+
+                Output (Postman):
+
+                    Request:
+                        Method : PATCH
+                        URL    : http://127.0.0.1:8000/rest_app/partial_update_student/1/
+                        Body   : raw, JSON
+                            {
+                                "city": "Nashik"
+                            }
+
+                    Response:
+                        Status : 200 OK
+                            {
+                                "id": 1,
+                                "name": "Rahul Patil",
+                                "age": 22,
+                                "city": "Nashik"
+                            }
+
+                    Here:
+                        * Only the city is changed. The name and age remain the same.
+
+            7. The DELETE Method: delete_student (Delete):-
+
+                Code:
+                    @api_view(['DELETE'])
+                    def delete_student(request, pk):
+                        try:
+                            student = Student.objects.get(pk=pk)
+                        except Student.DoesNotExist:
+                            return Response(status=404)
+
+                        student.delete()
+                        return Response(status=204)
+
+                Here:
+                    * Student.objects.get(pk=pk) gets the student to delete.
+                    * student.delete() removes the record from the database.
+                    * Response(status=204) means No Content. The delete is successful and nothing is sent back, so the response body is empty.
+                    * No serializer is needed because we do not receive or send any student data.
+
+                Output (Postman):
+
+                    Request:
+                        Method : DELETE
+                        URL    : http://127.0.0.1:8000/rest_app/delete_student/1/
+
+                    Response:
+                        Status : 204 No Content
+                        Body   : (empty)
+
+                    Request with an id that does not exist:
+                        Status : 404 Not Found
+
+            8. The URL Patterns and Path Converter:-
+
+                File: rm_app/urls.py
+
+                    from django.urls import path
+                    from . import views
+
+                    urlpatterns = [
+                        path('display_student/', views.display_student, name='display_student'),
+                        path('add_student/', views.add_student, name='add_student'),
+                        path('update_student/<int:pk>/', views.update_student, name='update_student'),
+                        path('partial_update_student/<int:pk>/', views.partial_update_student, name='partial_update_student'),
+                        path('delete_student/<int:pk>/', views.delete_student, name='delete_student'),
+                    ]
+
+                File: project_name/urls.py
+
+                    from django.contrib import admin
+                    from django.urls import path, include
+
+                    urlpatterns = [
+                        path('admin/', admin.site.urls),
+                        path('rest_app/', include('rm_app.urls')),
+                    ]
+
+                Here:
+                    * The prefix rest_app/ comes from include() in the project urls.py. In class the URLs were written with this prefix.
+                    * <int:pk> is a dynamic part of the URL. Django takes this part of the URL and passes it to the view as the argument pk.
+                    * int is the path converter. It accepts only whole numbers and gives the view a Python int. update_student/abc/ does not match and gives 404.
+                    * pk is the name of the argument. The view must have a parameter with exactly this name: def update_student(request, pk).
+                    * For update_student/5/ the view receives pk = 5.
+
+                Syntax:
+                    path('route/<converter:name>/', view)
+
+                Path Converters:
+
+                    | Converter | Matches                                     | Example           |
+                    |-----------|---------------------------------------------|-------------------|
+                    | int       | Zero or positive whole numbers              | <int:pk>          |
+                    | str       | Any text without a slash (default)          | <str:name>        |
+                    | slug      | Letters, numbers, hyphen and underscore     | <slug:title>      |
+                    | uuid      | A UUID value                                | <uuid:id>         |
+                    | path      | Any text including slashes                  | <path:file_path>  |
+
+                About pk:
+                    * pk means primary key. For our Student model the primary key is the id field, so pk and id give the same value.
+                    * Using pk is common because it works even when the primary key has another name.
+
+            9. Testing the API Using Postman:-
+
+                Steps for POST, PUT and PATCH:
+                    1. Open Postman and create a new request.
+                    2. Select the method (POST, PUT or PATCH).
+                    3. Enter the URL.
+                    4. Open the Body tab, select raw and choose JSON from the list.
+                    5. Write the JSON data and click Send.
+                    6. Check the status code and the response data.
+
+                Steps for GET and DELETE:
+                    1. Select the method, enter the URL and click Send. No body is needed.
+
+                Summary of the Tests:
+
+                    | Test                       | Method | URL                                   | Body (JSON)                       | Result                    |
+                    |----------------------------|--------|---------------------------------------|-----------------------------------|---------------------------|
+                    | Show all students          | GET    | /rest_app/display_student/            | None                              | 200 OK and list           |
+                    | Add a student              | POST   | /rest_app/add_student/                | name, age, city                   | 201 Created               |
+                    | Add with missing data      | POST   | /rest_app/add_student/                | Only name                         | 400 Bad Request           |
+                    | Update a student fully     | PUT    | /rest_app/update_student/1/           | name, age, city                   | 200 OK                    |
+                    | Update with missing data   | PUT    | /rest_app/update_student/1/           | Only city                         | 400 Bad Request           |
+                    | Update one field           | PATCH  | /rest_app/partial_update_student/1/   | Only city                         | 200 OK                    |
+                    | Delete a student           | DELETE | /rest_app/delete_student/1/           | None                              | 204 No Content            |
+                    | Id not found               | PUT, PATCH, DELETE | .../99/                   | -                                 | 404 Not Found             |
+                    | Wrong method               | GET    | /rest_app/add_student/                | None                              | 405 Method Not Allowed    |
+
+                Here:
+                    * The browser can open only GET URLs. For POST, PUT, PATCH and DELETE we use Postman. The DRF Browsable API page also gives a form for the allowed methods.
+                    * The values depend on the data saved in the database.
+                    * The response for 405 is: {"detail": "Method \"GET\" not allowed."}
+
+            10. Difference Between Concepts:-
+
+                1. Difference Between PUT and PATCH:-
+
+                    | Feature          | PUT                                  | PATCH                                    |
+                    |------------------|--------------------------------------|------------------------------------------|
+                    | Update Type      | Full update (replaces the record)    | Partial update (changes only some fields)|
+                    | Fields Needed    | All fields are compulsory            | Only the fields to be changed            |
+                    | Serializer       | StudentSerializer(student, data=...) | StudentSerializer(student, data=..., partial=True) |
+                    | Missing Field    | 400 Bad Request                      | Allowed, old value is kept               |
+                    | Example Body     | {"name": "A", "age": 20, "city": "B"}| {"city": "B"}                            |
+
+                2. Difference Between a Serializer for Create and for Update:-
+
+                    | Feature           | Create (POST)                           | Update (PUT or PATCH)                           |
+                    |-------------------|-----------------------------------------|-------------------------------------------------|
+                    | Code              | StudentSerializer(data=request.data)    | StudentSerializer(student, data=request.data)   |
+                    | Existing Object   | Not given                               | Given (student)                                 |
+                    | save() Does       | Creates a new record (INSERT)           | Changes the given record (UPDATE)               |
+                    | Success Status    | 201 Created                             | 200 OK                                          |
+
+                3. Difference Between request.data and request.POST:-
+
+                    | Feature       | request.POST (Day 7 and Day 11)          | request.data (Day 14)                         |
+                    |---------------|------------------------------------------|-----------------------------------------------|
+                    | Belongs To    | Django request                           | DRF request (inside @api_view)                |
+                    | Data Format   | Only form data                           | JSON, form data and other formats             |
+                    | Methods       | POST only                                | POST, PUT and PATCH                           |
+                    | Used In       | Normal views with HTML forms             | API views                                     |
+
+                4. Difference Between Reading (GET) and Receiving (POST) with a Serializer:-
+
+                    | Feature          | Serialization (GET)                  | Deserialization (POST, PUT, PATCH)               |
+                    |------------------|--------------------------------------|--------------------------------------------------|
+                    | Direction        | Object to JSON                       | JSON to object                                   |
+                    | Code             | StudentSerializer(objects, many=True)| StudentSerializer(data=request.data)             |
+                    | Check Data       | Not needed                           | serializer.is_valid() is compulsory              |
+                    | Result           | serializer.data                      | save() or serializer.errors                      |
+
+            11. Common Errors:-
+
+                | Error                                                         | Reason                                                                    |
+                |---------------------------------------------------------------|---------------------------------------------------------------------------|
+                | 405 Method Not Allowed                                        | The method used is not in the @api_view list of that view                 |
+                | 400 Bad Request with "This field is required."                | A field is missing. PUT and POST need all fields                          |
+                | 415 Unsupported Media Type                                    | The body is not sent as JSON (select raw and JSON in Postman)             |
+                | 404 Not Found                                                 | The id does not exist, or the URL is wrong                                |
+                | Student.DoesNotExist (500 Server Error)                       | try-except is missing in the view and the id does not exist               |
+                | TypeError: update_student() missing 1 required positional argument: 'pk' | The URL does not have <int:pk>                                 |
+                | TypeError: update_student() got an unexpected keyword argument 'pk'      | The view parameter is not named pk                             |
+                | RuntimeError: You called this URL via POST, but the URL doesn't end in a slash | The URL is written without the last slash (/)                   |
+                | ModuleNotFoundError: No module named 'rest_framework'         | djangorestframework is not installed                                      |
+                | AssertionError: .accepted_renderer not set on Response        | @api_view is missing on the view                                          |
+                | OperationalError: no such table: Student                      | makemigrations and migrate are not run                                    |
+                | 200 OK but the record is not changed                          | The wrong id is used in the URL                                           |
+
+            12. Important Points for Day 14:-
+
+                * POST creates, PUT replaces fully, PATCH changes partly, DELETE removes and GET reads.
+                * Each view allows only the methods written in @api_view([...]). Other methods give 405.
+                * request.data holds the incoming data (JSON or form data) in DRF views.
+                * StudentSerializer(data=request.data) receives the data. Always call is_valid() before save().
+                * serializer.save() creates a new record when no object is given and updates the record when an object is given.
+                * serializer.errors holds the validation errors. Send them with status 400.
+                * serializer.data holds the saved data to send back.
+                * PUT needs all the fields. PATCH needs only the fields to be changed (partial=True).
+                * <int:pk> in the URL sends the id to the view as the argument pk. The view parameter must have the same name.
+                * Student.objects.get(pk=pk) raises DoesNotExist if the record is not found. Handle it with try-except and return 404.
+                * Status codes: 200 OK, 201 Created, 204 No Content, 400 Bad Request, 404 Not Found, 405 Method Not Allowed.
+                * A DELETE response with 204 has an empty body.
+                * POST, PUT, PATCH and DELETE cannot be tested by typing the URL in the browser. Use Postman.
+                * In Postman, send data from Body, raw and JSON.
+                * The URL must end with a slash (/) as written in urls.py.
+                * The id field is created by the database. Do not send it in the body.
+
+            13. Quick Revision:-
+
+                | Concept               | Key Point                                                   |
+                |-----------------------|-------------------------------------------------------------|
+                | GET                   | Read data, 200 OK                                           |
+                | POST                  | Create data, 201 Created                                    |
+                | PUT                   | Full update, all fields needed, 200 OK                      |
+                | PATCH                 | Partial update with partial=True, 200 OK                    |
+                | DELETE                | Remove data, 204 No Content                                 |
+                | request.data          | Incoming JSON or form data in DRF                           |
+                | is_valid()            | Checks the incoming data                                    |
+                | save()                | Creates or updates the record                               |
+                | serializer.errors     | Validation errors, sent with 400                            |
+                | serializer.data       | Data sent back to the client                                |
+                | partial=True          | Makes the fields optional for PATCH                         |
+                | <int:pk>              | URL part passed to the view as pk                           |
+                | DoesNotExist          | Error when the record is not found, return 404              |
+                | 400                   | Bad Request                                                 |
+                | 404                   | Not Found                                                   |
+                | 405                   | Method Not Allowed                                          |
+                | Postman               | Tool to test POST, PUT, PATCH and DELETE                    |
+
+        Interview Questions On Django Day 14:-
+
+            1. Which HTTP methods are used for CRUD operations in a REST API?
+                GET is used to read, POST to create, PUT or PATCH to update and DELETE to delete.
+
+            2. What is the difference between PUT and PATCH?
+
+                PUT → Full update. All fields must be sent.
+                PATCH → Partial update. Only the fields to be changed are sent (partial=True).
+
+            3. What is request.data in DRF?
+                request.data holds the data sent by the client in the body of the request. It works with JSON and form data and for the methods POST, PUT and PATCH.
+
+            4. What is the difference between request.data and request.POST?
+                request.POST works only with form data and the POST method. request.data works with JSON and other formats and with POST, PUT and PATCH.
+
+            5. What does serializer.is_valid() do?
+                It checks the incoming data. It returns True if the data is correct. Otherwise it returns False and keeps the error messages in serializer.errors.
+
+            6. What does serializer.save() do?
+                If no object is given to the serializer, it creates a new record. If an object is given, it updates that record.
+
+            7. What is partial=True in a serializer?
+                It makes all the fields optional, so only the given fields are checked and updated. It is used for PATCH.
+
+            8. What does the status code 201 mean?
+                201 Created. A new record is created successfully. It is used for a successful POST.
+
+            9. What does the status code 204 mean?
+                204 No Content. The request is successful and nothing is sent back. It is used for a successful DELETE.
+
+            10. When do we send the status 400 and 404?
+                400 Bad Request is sent when the data is wrong or incomplete (serializer.errors). 404 Not Found is sent when the record with the given id does not exist.
+
+            11. What is <int:pk> in a URL?
+                It is a dynamic part of the URL. int is the path converter that accepts whole numbers, and pk is the name of the argument given to the view.
+
+                Ex:-
+                    path('update_student/<int:pk>/', views.update_student)
+
+            12. What is pk in Django?
+                pk means primary key. For a model with the default id field, pk and id are the same.
+
+            13. Why do we use try-except with Student.objects.get()?
+                get() raises DoesNotExist if no record is found, which would cause a 500 server error. With try-except we return a proper 404 Not Found.
+
+                Ex:-
+                    try:
+                        student = Student.objects.get(pk=pk)
+                    except Student.DoesNotExist:
+                        return Response(status=404)
+
+            14. What happens if we send incomplete data in a PUT request?
+                The serializer is not valid and the API returns 400 Bad Request with the error messages.
+
+            15. What happens if we call a POST-only API with the GET method?
+                DRF returns 405 Method Not Allowed.
+
+            16. How do we test POST, PUT, PATCH and DELETE APIs?
+                Using Postman. We select the method, enter the URL, and for POST, PUT and PATCH we send the data from Body, raw and JSON.
+
+            17. What is the difference between serialization and deserialization?
+                Serialization changes objects into JSON data (sending data, GET). Deserialization changes incoming JSON data into objects after checking it (receiving data, POST, PUT, PATCH).
+
+            ⭐ Quick Revision
+
+                GET → Read (200)
+                POST → Create (201)
+                PUT → Full update, all fields (200)
+                PATCH → Partial update, partial=True (200)
+                DELETE → Remove (204)
+                request.data → Incoming data in DRF
+                is_valid() → Checks the data, then save()
+                serializer.errors → Sent with 400
+                <int:pk> → Id from the URL to the view
+                try-except DoesNotExist → Return 404
+                Test in Postman → Body, raw, JSON
+
+    -_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-
