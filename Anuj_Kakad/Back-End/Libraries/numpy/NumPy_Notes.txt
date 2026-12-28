@@ -378,3 +378,358 @@ Internship Day __(26/12/26):-
             ravel() → View when possible
 
 ------------------------------------------------------------
+
+Internship Day __(28/12/26):-
+
+    Python Library Notes: Day 2 - NumPy Array Operations:-
+
+        1. Introduction to Array Operations:-
+
+            * Definition: Array operations are used to calculate, modify, join and split NumPy arrays.
+            * They work without writing long loops.
+            * They are very useful in data cleaning and data analysis.
+
+        2. Broadcasting:-
+
+            Broadcasting is a technique that lets NumPy perform operations on arrays of different shapes. The smaller array is expanded automatically.
+
+            Note:
+                Shapes are compared from the right side. Each pair of dimensions must be equal, or one of them must be 1.
+
+            1. Loop vs Array Calculation:-
+
+                Example:
+
+                    File: demo.py
+
+                        import numpy as np
+
+                        prices = [1000, 2000, 3000, 4000, 5000]
+                        disc_list = []
+                        for price in prices:
+                            disc_list.append(price - (price * 10 / 100))
+                        print(disc_list)
+
+                        new_arr = np.array(prices)
+                        print(new_arr - (new_arr * 10 / 100))
+
+                Output:
+                    [900.0, 1800.0, 2700.0, 3600.0, 4500.0]
+                    [ 900. 1800. 2700. 3600. 4500.]
+
+                Here:
+                    * The list needs a loop to apply the discount.
+                    * The array applies the discount to all prices directly.
+
+            2. Matching Dimensions and Single Value:-
+
+                Example:
+
+                    File: demo.py
+
+                        import numpy as np
+
+                        arr1 = np.array([[1, 2, 3], [4, 5, 6]])
+                        arr2 = np.array([5, 6, 7])
+
+                        print(arr1 + arr2)
+                        print(arr1 + 5)
+
+                Output:
+                    [[ 6  8 10]
+                     [ 9 11 13]]
+                    [[ 6  7  8]
+                     [ 9 10 11]]
+
+                Here:
+                    * arr2 is added to every row of arr1.
+                    * The single value 5 is added to every element.
+
+            3. Incompatible Shapes:-
+
+                Example:
+
+                    File: demo.py
+
+                        import numpy as np
+
+                        arr1 = np.array([[1, 2, 3], [4, 5, 6]])
+                        arr2 = np.array([5, 6])
+
+                        print(arr1 + arr2)
+
+                Output:
+                    ValueError: operands could not be broadcast together with shapes (2,3) (2,)
+
+                Here:
+                    * The last dimensions are 3 and 2. They do not match, so it gives an error.
+
+        3. Adding and Removing Elements:-
+
+            Syntax:
+                np.insert(array, index, value, axis)
+                np.append(array, values, axis)
+                np.concatenate((array1, array2), axis)
+                np.delete(array, index, axis)
+
+            Note:
+                In a 2-D array, axis=0 works on rows and axis=1 works on columns.
+
+            1. insert() and append():-
+
+                Example:
+
+                    File: demo.py
+
+                        import numpy as np
+
+                        arr = np.array([1, 2, 3, 4, 5])
+                        print(np.insert(arr, 2, 100))
+
+                        arr1 = np.array([[1, 2, 3], [4, 5, 6]])
+                        print(np.insert(arr1, 2, 5, axis=1))
+                        print(np.append(arr1, [[7, 8, 9]], axis=0))
+
+                Output:
+                    [  1   2 100   3   4   5]
+                    [[1 2 5 3]
+                     [4 5 5 6]]
+                    [[1 2 3]
+                     [4 5 6]
+                     [7 8 9]]
+
+                Here:
+                    * insert() adds a value before the given index.
+                    * append() adds values at the end.
+
+            2. concatenate() and delete():-
+
+                Example:
+
+                    File: demo.py
+
+                        import numpy as np
+
+                        arr1 = np.array([[1, 2, 3], [4, 5, 6]])
+                        arr2 = np.array([[7, 8, 9], [10, 11, 12]])
+
+                        print(np.concatenate((arr1, arr2), axis=0))
+                        print(np.delete(arr1, 1, axis=0))
+
+                Output:
+                    [[ 1  2  3]
+                     [ 4  5  6]
+                     [ 7  8  9]
+                     [10 11 12]]
+                    [[1 2 3]]
+
+                Here:
+                    * concatenate() joins two or more arrays.
+                    * delete() removes the element, row or column at the given index.
+                    * All these functions return a new array.
+
+        4. Stacking:-
+
+            Stacking means joining arrays vertically or horizontally.
+
+            Example:
+
+                File: demo.py
+
+                    import numpy as np
+
+                    arr1 = np.array([[10, 20, 30, 40]])
+                    arr2 = np.array([[60, 70, 80, 90]])
+
+                    res1 = np.vstack((arr1, arr2))
+                    res2 = np.hstack((arr1, arr2))
+
+                    print(res1)
+                    print(res1.shape)
+                    print(res2)
+                    print(res2.shape)
+
+            Output:
+                [[10 20 30 40]
+                 [60 70 80 90]]
+                (2, 4)
+                [[10 20 30 40 60 70 80 90]]
+                (1, 8)
+
+            Here:
+                * vstack() joins arrays row-wise (one below another).
+                * hstack() joins arrays column-wise (side by side).
+
+        5. Splitting:-
+
+            Splitting means dividing one array into smaller arrays.
+
+            Example:
+
+                File: demo.py
+
+                    import numpy as np
+
+                    arr = np.array([10, 20, 30, 40, 50, 60])
+                    print(np.split(arr, 3))
+
+                    arr2 = np.array([[10, 20], [30, 40], [50, 60], [70, 80]])
+                    print(np.vsplit(arr2, 2))
+
+                    arr3 = np.array([[10, 20, 30, 40], [50, 60, 70, 80]])
+                    print(np.hsplit(arr3, 2))
+
+            Output:
+                [array([10, 20]), array([30, 40]), array([50, 60])]
+                [array([[10, 20],
+                       [30, 40]]), array([[50, 60],
+                       [70, 80]])]
+                [array([[10, 20],
+                       [50, 60]]), array([[30, 40],
+                       [70, 80]])]
+
+            Here:
+                * split() divides an array into equal parts.
+                * vsplit() divides row-wise.
+                * hsplit() divides column-wise.
+                * The result is a list of arrays.
+
+        6. Handling Missing Values:-
+
+            * nan means "Not a Number". It shows a missing value.
+            * inf means infinity (an infinitely large number).
+
+            Example:
+
+                File: demo.py
+
+                    import numpy as np
+
+                    salary = np.array([10000, np.nan, 40000, np.nan, 50000, 60000])
+
+                    print(np.isnan(salary))
+                    print(np.mean(salary))
+                    print(np.nanmean(salary))
+                    print(np.nan_to_num(salary, nan=1))
+
+                    data = np.array([10000, np.inf, 40000])
+                    print(np.isinf(data))
+                    print(np.nan_to_num(data, posinf=0))
+
+            Output:
+                [False  True False  True False False]
+                nan
+                40000.0
+                [1.0e+04 1.0e+00 4.0e+04 1.0e+00 5.0e+04 6.0e+04]
+                [False  True False]
+                [10000.     0. 40000.]
+
+            Here:
+                * isnan() checks for missing values.
+                * isinf() checks for infinite values.
+                * mean() gives nan if any value is nan.
+                * nanmean() ignores nan values.
+                * nan_to_num() replaces nan and inf with numbers.
+                * 1.0e+04 means 10000.
+
+        7. Vectorization:-
+
+            Vectorization means performing an operation on the whole array without writing a Python loop.
+
+            Example:
+
+                File: demo.py
+
+                    import numpy as np
+
+                    arr1 = np.array([1, 2, 3, 4, 5])
+                    print(arr1 + 2)
+                    print(arr1 * 2)
+
+            Output:
+                [3 4 5 6 7]
+                [ 2  4  6  8 10]
+
+            Here:
+                * arr1 + 2 is vector addition.
+                * arr1 * 2 is vector multiplication.
+
+        8. Difference Between Concepts:-
+
+            1. Difference Between Broadcasting and Vectorization:-
+
+                | Broadcasting                     | Vectorization                  |
+                |----------------------------------|--------------------------------|
+                | Handles different shapes         | Avoids Python loops            |
+                | Expands the smaller array        | Works on the whole array       |
+                | Ex: (2,3) + (3,)                 | Ex: arr * 2                    |
+
+            2. Difference Between vstack() and hstack():-
+
+                | vstack()                  | hstack()                    |
+                |---------------------------|-----------------------------|
+                | Joins vertically          | Joins horizontally          |
+                | Adds rows                 | Adds columns (in 2-D)       |
+
+        9. Common Errors:-
+
+            | Error                                   | Reason                        | Solution                      |
+            |-----------------------------------------|-------------------------------|-------------------------------|
+            | ValueError: could not be broadcast      | Shapes are not compatible     | Use compatible shapes         |
+            | ValueError: array split does not result | Parts are not equal           | Choose a proper number        |
+            | NameError: name 'arr' is not defined    | Wrong variable name           | Use the correct name (arr1)   |
+            | IndexError: index is out of bounds      | Index does not exist          | Use a valid index             |
+
+        10. Important Points for Day 2:-
+
+            * Broadcasting works only with compatible shapes.
+            * insert(), append() and delete() do not change the original array.
+            * Without axis, insert(), append() and delete() work on a flattened array.
+            * Use nan=value to replace nan in nan_to_num().
+            * np.nan == np.nan is False, so use isnan().
+
+        11. Quick Revision:-
+
+            | Function        | Use                          |
+            |-----------------|------------------------------|
+            | insert()        | Add at an index              |
+            | append()        | Add at the end               |
+            | concatenate()   | Join arrays                  |
+            | delete()        | Remove elements              |
+            | vstack()        | Join vertically              |
+            | hstack()        | Join horizontally            |
+            | split()         | Divide into equal parts      |
+            | isnan()         | Find missing values          |
+            | isinf()         | Find infinite values         |
+            | nan_to_num()    | Replace nan and inf          |
+
+        12. Interview Questions:-
+
+            1. What is broadcasting?
+                It allows operations on arrays of different but compatible shapes.
+                Ex:- arr1 + 5
+
+            2. What is vectorization?
+                It performs operations on a whole array without a Python loop.
+                Ex:- arr * 2
+
+            3. What does axis=0 mean in a 2-D array?
+                The operation works along the rows direction.
+                Ex:- np.delete(arr, 1, axis=0) removes the second row.
+
+            4. How do you handle missing values in NumPy?
+                Find them with isnan() and replace them with nan_to_num().
+                Ex:- np.nan_to_num(salary, nan=0)
+
+        ⭐ Quick Revision
+
+            Broadcasting → Different shapes
+            concatenate() → Join
+            split() → Divide
+            vstack() → Row-wise
+            hstack() → Column-wise
+            nan → Missing value
+            inf → Infinity
+            Vectorization → No loop
+
+------------------------------------------------------------
