@@ -13,7 +13,7 @@ MySQL Programming Fundamentals - Notes and Study Guide
                 * Store and manage data.
                 * Retrieve specific information.
                 * Insert, update, and delete records.
-                0+6\][ accepted]
+                 0+6\][ accepted]
                 * Create and manage databases and tables.
                 * Filter and organize data.
 

@@ -1,0 +1,7 @@
+<div style="max-width:500px;margin:30px auto;background:white;padding:20px;border-radius:12px;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,0.1);font-family:Arial;">
+<img src="{{ p.thumbnail }}" width="100%" style="border-radius:10px;">
+<h1>{{ p.title }}</h1><p>{{ p.description }}</p>
+<h2>₹ {{ p.price }} | ⭐ {{ p.rating }}</h2>
+<a href="/add-to-cart/{{ p.id }}/" style="background:green;color:white;padding:10px 15px;border-radius:6px;text-decoration:none;">Add to Cart</a>
+<a href="/store/" style="background:#2874f0;color:white;padding:10px 15px;border-radius:6px;text-decoration:none;">Back</a>
+</div>

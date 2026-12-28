@@ -1,0 +1,11 @@
+<h1>🛒 My Cart</h1>
+{% for item in cart %}
+<div style="border:1px solid #ccc;padding:10px;margin:10px;display:flex;gap:10px;align-items:center;">
+<img src="{{ item.thumbnail }}" width="80">
+<b>{{ item.title }}</b> - ₹ {{ item.price }}
+</div>
+{% empty %}
+<p>Cart Khali Hai!</p>
+{% endfor %}
+<h2>Total: ₹ {{ total }}</h2>
+<a href="/store/">Back to Store</a> | <a href="/clear-cart/">Clear Cart</a>

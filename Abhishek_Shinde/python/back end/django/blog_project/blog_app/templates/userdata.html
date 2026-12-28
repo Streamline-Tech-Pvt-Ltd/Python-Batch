@@ -1,0 +1,4 @@
+<h1>API Users</h1>
+{% for u in users %}
+  <p>{{ u.name }} - {{ u.email }} - {{ u.address.city }}</p>
+{% endfor %}

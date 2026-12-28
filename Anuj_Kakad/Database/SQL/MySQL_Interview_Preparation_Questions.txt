@@ -300,6 +300,166 @@ MySQL Programming Fundamentals - Notes and Study Guide
             **Day 1 Completed:** 
                 MySQL introduction, installation and connection verification, databases, tables, basic data types, inserting records, and retrieving data.
 
+        MySQL Interview Questions – Day 1
+    
+            1. What is SQL?
+            
+                SQL (Structured Query Language) is used to communicate with relational databases. It helps us create, retrieve, update and delete data.
+
+            2. What is MySQL?
+                
+                MySQL is an open-source Relational Database Management System (RDBMS) that uses SQL to store and manage data.
+
+            3. What is the difference between SQL and MySQL?
+                
+                SQL is a language used to manage database data, whereas MySQL is a database management system that uses SQL.
+
+            4. What is a Database?
+            
+                A database is an organized collection of data that can be easily stored, accessed, managed and updated.
+
+            5. What is a Table in MySQL?
+                
+                A table is a collection of related data organized into rows and columns.
+
+            6. What are Rows and Columns?
+                
+                Row: Represents a single record in a table.
+                
+                Column: Represents a particular attribute or field of the data.
+
+            7. What are the main features of MySQL?
+            
+                - Open-source and widely used.
+                - Supports relational databases.
+                - Provides data security and access control.
+                - Supports large amounts of data.
+                - Uses SQL queries to manage data.
+
+            8. What are the different types of SQL commands?
+                
+                DDL – Data Definition Language (CREATE, ALTER, DROP, TRUNCATE)
+                
+                DML – Data Manipulation Language (INSERT, UPDATE, DELETE)
+                
+                DQL – Data Query Language (SELECT)
+                
+                DCL – Data Control Language (GRANT, REVOKE)
+                
+                TCL – Transaction Control Language (COMMIT, ROLLBACK)
+
+            9. How do you display all databases in MySQL?
+            
+                SHOW DATABASES;
+
+            10. How do you create a database in MySQL?
+                
+                CREATE DATABASE database_name;
+
+            11. How do you select or switch to a database?
+                
+                USE database_name;
+
+            12. How do you display all tables in the selected database?
+                
+                SHOW TABLES;
+
+            13. How do you create a table in MySQL?
+                
+                CREATE TABLE table_name (
+                    column1 datatype,
+                    column2 datatype
+                );
+
+            14. What is a Data Type in MySQL?
+                
+                A data type defines what kind of values a column can store, such as numbers, text or dates.
+
+            15. What are the commonly used MySQL data types?
+                
+                INT – Stores integer values.
+                
+                VARCHAR(n) – Stores variable-length text.
+                
+                CHAR(n) – Stores fixed-length text.
+                
+                DECIMAL(p,s) – Stores exact decimal values.
+                
+                DATE – Stores date values.
+
+            16. What is the difference between CHAR and VARCHAR?
+                
+                CHAR stores fixed-length strings, whereas VARCHAR stores variable-length strings.
+
+            17. How do you insert records into a table?
+                
+                INSERT INTO table_name (column1, column2)
+                VALUES (value1, value2);
+
+            18. How do you retrieve all records from a table?
+                
+                SELECT * FROM table_name;
+
+            19. What is the difference between SELECT * and SELECT column_name?
+                
+                SELECT * retrieves all columns from a table.
+                
+                SELECT column_name retrieves only the specified column.
+
+            20. What happens if you insert a value into a column using the wrong data type?
+                
+                MySQL may return an error or convert the value depending on the data type and SQL mode.
+
+            21. What is the purpose of the semicolon (;) in MySQL?
+                
+                A semicolon indicates the end of an SQL statement.
+
+            22. How do you delete a database?
+                
+                DROP DATABASE database_name;
+
+            23. How do you delete a table?
+                
+                DROP TABLE table_name;
+
+            24. What is the difference between DROP DATABASE and DROP TABLE?
+                
+                DROP DATABASE deletes the entire database, including its tables.
+                
+                DROP TABLE deletes only the specified table.
+
+            25. Why is MySQL commonly used in web development?
+                
+                MySQL stores and manages application data.
+                It can work with backend technologies such as Python, Django, PHP and Java.
+
+            Important Interview Points
+                ===========================
+
+                1. SQL is a language; MySQL is an RDBMS.
+                2. A database contains tables.
+                3. A table contains rows and columns.
+                4. CREATE is used to create databases and tables.
+                5. USE selects a database.
+                6. SHOW DATABASES displays available databases.
+                7. SHOW TABLES displays tables in the selected database.
+                8. INSERT adds records.
+                9. SELECT retrieves records.
+                10. DROP permanently removes database objects.
+
+            Quick Revision
+                ==============
+
+                SHOW DATABASES;
+                CREATE DATABASE database_name;
+                USE database_name;
+                SHOW TABLES;
+                CREATE TABLE table_name (id INT, name VARCHAR(50));
+                INSERT INTO table_name VALUES (1, 'Amit');
+                SELECT * FROM table_name;
+                DROP TABLE table_name;
+                DROP DATABASE database_name;
+
     -_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-
 
     Internship Day 33(23/10/26):-
@@ -617,6 +777,239 @@ MySQL Programming Fundamentals - Notes and Study Guide
                 INSERT INTO → Inserts records
                 SELECT * → Retrieves all columns
                 PRIMARY KEY → Uniquely identifies a record
+
+        MySQL Interview Questions – Day 2
+
+            1. What is the difference between CHAR and VARCHAR in MySQL?
+
+                CHAR stores fixed-length strings, whereas VARCHAR stores variable-length strings.
+
+                Example:
+                
+                CHAR(10) – Uses a fixed length of 10 characters.
+                
+                VARCHAR(10) – Stores up to 10 characters depending on the actual value.
+
+            2. What is the INT data type in MySQL?
+
+                INT is used to store whole numbers without decimal values.
+
+                Example:
+                
+                age INT;
+                
+                salary INT;
+
+            3. What is the VARCHAR data type?
+
+                VARCHAR is used to store variable-length character strings.
+
+                Example:
+                
+                name VARCHAR(50);
+
+            4. What is the DECIMAL data type in MySQL?
+
+                DECIMAL is used to store exact numeric values with decimal points. It is commonly used for salary and financial data.
+
+                Syntax:
+                
+                DECIMAL(p,s)
+
+                Example:
+                
+                salary DECIMAL(10,2);
+
+                Here:
+                
+                10 represents the maximum total number of digits.
+                
+                2 represents the number of digits after the decimal point.
+
+            5. What is the difference between INT and DECIMAL?
+
+                INT stores whole numbers without decimal values.
+                
+                DECIMAL stores exact numbers with decimal values.
+
+                Example:
+                
+                age INT;
+                
+                salary DECIMAL(10,2);
+
+            6. What is the difference between CHAR, VARCHAR and DECIMAL?
+
+                CHAR – Stores fixed-length character values.
+                
+                VARCHAR – Stores variable-length character values.
+                
+                DECIMAL – Stores exact numeric values with decimal points.
+
+            7. How do you create a table with multiple columns?
+
+                CREATE TABLE employee (
+                    emp_id INT,
+                    emp_name VARCHAR(50),
+                    salary DECIMAL(10,2)
+                );
+
+            8. How do you insert multiple records into a table in a single query?
+
+                INSERT INTO employee (emp_id, emp_name, salary)
+                VALUES
+                (1, 'Amit', 30000.00),
+                (2, 'Priya', 40000.00),
+                (3, 'Rahul', 35000.00);
+
+            9. What happens if you insert a value longer than the VARCHAR column size?
+
+                MySQL may generate a Data Too Long error when strict SQL mode is enabled.
+
+                Example:
+
+                CREATE TABLE student (
+                    name VARCHAR(5)
+                );
+
+                INSERT INTO student VALUES ('AnujKakad');
+
+                Error:
+                
+                Data too long for column 'name'.
+
+                Reason:
+                
+                The column allows a maximum of 5 characters, but the inserted value contains more than 5 characters.
+
+                Solution:
+                
+                Increase the column size or insert a shorter value.
+
+            10. Can a table contain duplicate records?
+
+                Yes, a table can contain duplicate records if no constraint prevents them.
+
+                Example:
+
+                INSERT INTO employee VALUES (1, 'Amit', 30000.00);
+                INSERT INTO employee VALUES (1, 'Amit', 30000.00);
+
+                Both records can be inserted if the table has no restriction on duplicate values.
+
+            11. What is the difference between a duplicate record and a duplicate value?
+
+                Duplicate record means the same complete row appears more than once.
+                
+                Duplicate value means the same value appears in a particular column in multiple rows.
+
+            12. Why should we specify column names while inserting records?
+
+                Specifying column names makes the query clearer and helps avoid mistakes when inserting values.
+
+                Example:
+
+                INSERT INTO employee (emp_id, emp_name, salary)
+                VALUES (1, 'Amit', 30000.00);
+
+            13. Can we insert records without specifying column names?
+
+                Yes, but values must be provided in the same order as the columns are defined in the table.
+
+                Example:
+
+                INSERT INTO employee
+                VALUES (1, 'Amit', 30000.00);
+
+            14. What is the difference between CREATE TABLE and INSERT INTO?
+
+                CREATE TABLE creates the structure of a table.
+                
+                INSERT INTO adds records to an existing table.
+
+            15. What is the purpose of SELECT in MySQL?
+
+                SELECT is used to retrieve data from a table.
+
+                Example:
+
+                SELECT * FROM employee;
+
+            16. What is the difference between SELECT * and selecting specific columns?
+
+                SELECT * retrieves all columns.
+                
+                SELECT emp_name, salary retrieves only the specified columns.
+
+                Example:
+
+                SELECT emp_name, salary FROM employee;
+
+            17. What happens if we insert duplicate values into a column?
+
+                If the column has no restriction such as a UNIQUE or PRIMARY KEY constraint, duplicate values are allowed.
+
+            18. What is the purpose of SHOW TABLES?
+
+                SHOW TABLES displays all tables available in the currently selected database.
+
+                Syntax:
+
+                SHOW TABLES;
+
+            19. What is the purpose of USE database_name?
+
+                USE selects a database so that we can perform operations on its tables without specifying the database name each time.
+
+                Syntax:
+
+                USE database_name;
+
+            20. What is the difference between CHAR(10) and VARCHAR(10)?
+
+                CHAR(10) has a fixed length of 10 characters.
+                
+                VARCHAR(10) can store up to 10 characters and uses storage based on the actual value length, plus length information.
+
+            Important Interview Points
+                ===========================
+
+                1. INT stores whole numbers.
+                2. VARCHAR stores variable-length text.
+                3. CHAR stores fixed-length text.
+                4. DECIMAL stores exact decimal values.
+                5. DECIMAL(10,2) allows 10 total digits, including 2 digits after the decimal point.
+                6. Duplicate records are allowed unless constraints prevent them.
+                7. Data Too Long error occurs when inserted data exceeds the permitted column length.
+                8. INSERT INTO adds records to an existing table.
+                9. SELECT retrieves records from a table.
+                10. Column names can be specified in INSERT queries to make them clearer and safer.
+
+            Quick Revision
+                ==============
+
+                CREATE DATABASE database_name;
+
+                USE database_name;
+
+                CREATE TABLE employee (
+                    emp_id INT,
+                    emp_name VARCHAR(50),
+                    salary DECIMAL(10,2)
+                );
+
+                INSERT INTO employee (emp_id, emp_name, salary)
+                VALUES (1, 'Amit', 30000.00);
+
+                INSERT INTO employee VALUES
+                (2, 'Priya', 40000.00),
+                (3, 'Rahul', 35000.00);
+
+                SELECT * FROM employee;
+
+                SELECT emp_name, salary FROM employee;
+
+                SHOW TABLES;
 
     -_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-
 
@@ -1100,6 +1493,277 @@ MySQL Programming Fundamentals - Notes and Study Guide
                 Error 3819 → CHECK condition violated
                 Error 1452 → Foreign key constraint failed
 
+        MySQL Interview Questions – Day 3
+      
+            1. What are Constraints in MySQL?
+
+                Constraints are rules applied to table columns to control the type of data that can be inserted into a table.
+
+            2. What are the different types of constraints in MySQL?
+
+                PRIMARY KEY
+                NOT NULL
+                UNIQUE
+                CHECK
+                DEFAULT
+                FOREIGN KEY
+
+            3. What is a PRIMARY KEY?
+
+                A PRIMARY KEY uniquely identifies each record in a table.
+
+                Important Points:
+                - It does not allow duplicate values.
+                - It does not allow NULL values.
+                - A table can have only one PRIMARY KEY constraint.
+                - A primary key can contain multiple columns (composite primary key).
+
+                Example:
+
+                CREATE TABLE students (
+                    student_id INT PRIMARY KEY,
+                    student_name VARCHAR(50)
+                );
+
+            4. What is the difference between PRIMARY KEY and UNIQUE?
+
+                PRIMARY KEY:
+                - Does not allow duplicate values.
+                - Does not allow NULL values.
+                - Only one PRIMARY KEY constraint is allowed per table.
+
+                UNIQUE:
+                - Does not allow duplicate values.
+                - Can allow NULL values in MySQL.
+                - Multiple UNIQUE constraints can be created in a table.
+
+            5. What is AUTO_INCREMENT in MySQL?
+
+                AUTO_INCREMENT automatically generates a sequential numeric value when a new record is inserted without specifying that column's value.
+
+                Example:
+
+                CREATE TABLE students (
+                    student_id INT AUTO_INCREMENT PRIMARY KEY,
+                    student_name VARCHAR(50)
+                );
+
+            6. Can a table have multiple AUTO_INCREMENT columns?
+
+                No.
+                A table can have only one AUTO_INCREMENT column, and that column must be indexed.
+
+            7. What is NOT NULL Constraint?
+
+                NOT NULL ensures that a column cannot store NULL values.
+
+                Example:
+
+                CREATE TABLE students (
+                    student_id INT,
+                    student_name VARCHAR(50) NOT NULL
+                );
+
+            8. What is the UNIQUE Constraint?
+
+                UNIQUE ensures that all non-NULL values in a column or combination of columns are unique.
+
+                Example:
+
+                CREATE TABLE students (
+                    student_id INT,
+                    email VARCHAR(100) UNIQUE
+                );
+
+            9. What is the CHECK Constraint?
+
+                CHECK ensures that inserted or updated values satisfy a specified condition.
+
+                Example:
+
+                CREATE TABLE employees (
+                    emp_id INT,
+                    age INT CHECK (age >= 18)
+                );
+
+            10. What is the DEFAULT Constraint?
+
+                DEFAULT assigns a predefined value to a column when no value is provided for that column during insertion.
+
+                Example:
+
+                CREATE TABLE employees (
+                    emp_id INT,
+                    city VARCHAR(30) DEFAULT 'Pune'
+                );
+
+            11. What is a FOREIGN KEY?
+
+                A FOREIGN KEY creates a relationship between two tables. It references a PRIMARY KEY or UNIQUE key in another table (the parent table).
+
+                Example:
+
+                CREATE TABLE departments (
+                    dept_id INT PRIMARY KEY,
+                    dept_name VARCHAR(50)
+                );
+
+                CREATE TABLE employees (
+                    emp_id INT PRIMARY KEY,
+                    emp_name VARCHAR(50),
+                    dept_id INT,
+                    FOREIGN KEY (dept_id) REFERENCES departments(dept_id)
+                );
+
+            12. What is the difference between PRIMARY KEY and FOREIGN KEY?
+
+                PRIMARY KEY:
+                - Uniquely identifies each record.
+                - Does not allow NULL values.
+                - Only one PRIMARY KEY constraint per table.
+
+                FOREIGN KEY:
+                - Establishes a relationship between tables.
+                - References a key in another or the same table.
+                - Can contain duplicate values.
+                - Can allow NULL values unless NOT NULL is specified.
+
+            13. What is Referential Integrity?
+
+                Referential Integrity ensures that a foreign key value refers to an existing key in the parent table, or is NULL when NULL is permitted.
+
+            14. What happens if we insert a FOREIGN KEY value that does not exist in the parent table?
+
+                MySQL generates a foreign key constraint error because the referenced value does not exist in the parent table.
+
+            15. What is the difference between DELETE, TRUNCATE and DROP?
+
+                DELETE:
+                - Removes selected records using WHERE.
+                - Without WHERE, removes all records.
+                - Table structure remains unchanged.
+
+                TRUNCATE:
+                - Removes all records from a table.
+                - Does not support WHERE.
+                - Table structure remains unchanged.
+
+                DROP:
+                - Removes the complete table, including its structure and data.
+
+            16. What is the difference between DELETE and TRUNCATE?
+
+                DELETE:
+                - Can remove selected rows using WHERE.
+                - Removes rows individually.
+                - Can be rolled back when used inside a transaction with a transactional storage engine.
+
+                TRUNCATE:
+                - Removes all rows.
+                - Does not support WHERE.
+                - Causes an implicit commit in MySQL and cannot be rolled back like a normal transactional DELETE.
+
+            17. Can we use WHERE with TRUNCATE?
+
+                No. TRUNCATE removes all records from a table and does not support the WHERE clause.
+
+            18. Can we rollback a DELETE operation?
+
+                Yes, if DELETE is executed inside an active transaction using a transactional storage engine such as InnoDB and has not been committed.
+
+                Example:
+
+                START TRANSACTION;
+
+                DELETE FROM employees WHERE emp_id = 1;
+
+                ROLLBACK;
+
+            19. Can we rollback a TRUNCATE operation in MySQL?
+
+                No. TRUNCATE causes an implicit commit in MySQL, so it cannot be rolled back using a normal transaction rollback.
+
+            20. What happens to AUTO_INCREMENT after TRUNCATE?
+
+                TRUNCATE resets the AUTO_INCREMENT counter for the table.
+
+            21. What happens if we try to DROP a parent table that is referenced by a FOREIGN KEY?
+
+                MySQL generally prevents dropping the parent table while a foreign key constraint references it.
+
+                The foreign key relationship must be handled first.
+
+            22. Why does TRUNCATE sometimes fail when a FOREIGN KEY exists?
+
+                TRUNCATE can fail when another table references the table through a foreign key, even if the referencing table contains no records.
+
+                Solution:
+                
+                Remove or handle the foreign key relationship before truncating the referenced table.
+
+            23. Can we have multiple FOREIGN KEY constraints in a table?
+
+                Yes. A table can have multiple foreign keys referencing different tables or different keys.
+
+            24. What is the difference between NULL and NOT NULL?
+
+                NULL represents a missing or unknown value.
+                
+                NOT NULL prevents a column from storing NULL values.
+
+            25. What is the difference between a PRIMARY KEY and AUTO_INCREMENT?
+
+                PRIMARY KEY uniquely identifies each record.
+                
+                AUTO_INCREMENT automatically generates sequential numeric values.
+                
+                They are often used together, but they serve different purposes.
+
+            Important Interview Points
+
+                1. PRIMARY KEY does not allow duplicate or NULL values.
+                2. UNIQUE prevents duplicate non-NULL values.
+                3. A table can have only one PRIMARY KEY constraint.
+                4. A table can have multiple UNIQUE and FOREIGN KEY constraints.
+                5. AUTO_INCREMENT automatically generates numeric values.
+                6. NOT NULL prevents NULL values.
+                7. CHECK validates data against a condition.
+                8. DEFAULT assigns a value when no value is supplied.
+                9. FOREIGN KEY establishes relationships between tables.
+                10. DELETE supports WHERE; TRUNCATE does not.
+                11. TRUNCATE removes all records but keeps the table structure.
+                12. DROP removes the complete table.
+                13. TRUNCATE causes an implicit commit in MySQL.
+                14. Foreign key relationships can prevent DROP or TRUNCATE operations.
+
+            Quick Revision
+          
+                CREATE TABLE students (
+                    student_id INT AUTO_INCREMENT PRIMARY KEY,
+                    student_name VARCHAR(50) NOT NULL,
+                    email VARCHAR(100) UNIQUE,
+                    age INT CHECK (age >= 18),
+                    city VARCHAR(30) DEFAULT 'Pune'
+                );
+
+                CREATE TABLE departments (
+                    dept_id INT PRIMARY KEY,
+                    dept_name VARCHAR(50)
+                );
+
+                CREATE TABLE employees (
+                    emp_id INT PRIMARY KEY,
+                    emp_name VARCHAR(50),
+                    dept_id INT,
+                    FOREIGN KEY (dept_id) REFERENCES departments(dept_id)
+                );
+
+                DELETE FROM employees WHERE emp_id = 1;
+
+                TRUNCATE TABLE employees;
+
+                DROP TABLE employees;        
+
     -_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-
 
     Internship Day 35 (29/10/26):-
@@ -1400,6 +2064,205 @@ MySQL Programming Fundamentals - Notes and Study Guide
                 AS → Assigns an alias
                 NULL → Represents missing or unknown data
                 Aggregate Functions → Perform calculations on multiple rows
+
+        MySQL Interview Questions – Day 4
+      
+            1. What are Aggregate Functions in MySQL?
+
+                Aggregate functions perform calculations on multiple rows and return a single result.
+
+                Examples:
+                
+                COUNT()
+                SUM()
+                AVG()
+                MIN()
+                MAX()
+
+            2. What is the purpose of COUNT() in MySQL?
+
+                COUNT() is used to count the number of rows or non-NULL values in a column.
+
+                Example:
+
+                SELECT COUNT(*) FROM employees;
+
+                This counts all rows in the employees table.
+
+            3. What is the difference between COUNT(*) and COUNT(column_name)?
+
+                COUNT(*) counts all rows, including rows containing NULL values.
+
+                COUNT(column_name) counts only rows where the specified column is NOT NULL.
+
+            4. What is the purpose of SUM()?
+
+                SUM() calculates the total of numeric values in a column.
+
+                Example:
+
+                SELECT SUM(salary) FROM employees;
+
+                This returns the total salary of all employees.
+
+            5. What is the purpose of AVG()?
+
+                AVG() calculates the average value of a numeric column.
+
+                Example:
+
+                SELECT AVG(salary) FROM employees;
+
+                This returns the average salary of employees.
+
+            6. What is the purpose of MIN()?
+
+                MIN() returns the smallest value from a column.
+
+                Example:
+
+                SELECT MIN(salary) FROM employees;
+
+                This returns the lowest salary.
+
+            7. What is the purpose of MAX()?
+
+                MAX() returns the largest value from a column.
+
+                Example:
+
+                SELECT MAX(salary) FROM employees;
+
+                This returns the highest salary.
+
+            8. What is the difference between MIN() and MAX()?
+
+                MIN() returns the smallest value.
+                
+                MAX() returns the largest value.
+
+            9. What is the difference between SUM() and AVG()?
+
+                SUM() returns the total of all numeric values.
+                
+                AVG() returns the average of numeric values.
+
+            10. Can we use aggregate functions on VARCHAR columns?
+
+                Some aggregate functions, such as MIN() and MAX(), can work with VARCHAR values based on string comparison.
+
+                SUM() and AVG() are intended for numeric values. Using them on text columns can cause implicit numeric conversion and unexpected results.
+
+            11. How do aggregate functions handle NULL values?
+
+                Most aggregate functions ignore NULL values.
+
+                Example:
+
+                SELECT AVG(salary) FROM employees;
+
+                NULL salary values are excluded from the average calculation.
+
+            12. Does COUNT(*) ignore NULL values?
+
+                No. COUNT(*) counts all rows, even if some columns contain NULL values.
+
+            13. What happens if SUM() or AVG() is used on a column containing NULL values?
+
+                NULL values are ignored during the calculation.
+
+            14. What happens when an aggregate function is used on an empty table?
+
+                COUNT() returns 0.
+                
+                SUM(), AVG(), MIN() and MAX() return NULL when there are no applicable values.
+
+            15. Can we use multiple aggregate functions in a single SELECT query?
+
+                Yes. Multiple aggregate functions can be used in the same SELECT statement.
+
+                Example:
+
+                SELECT
+                    COUNT(*) AS total_employees,
+                    SUM(salary) AS total_salary,
+                    AVG(salary) AS average_salary,
+                    MIN(salary) AS minimum_salary,
+                    MAX(salary) AS maximum_salary
+                FROM employees;
+
+            16. What is an Alias in MySQL?
+
+                An alias gives a temporary name to a column or table in a query result.
+
+                Example:
+
+                SELECT AVG(salary) AS average_salary
+                FROM employees;
+
+            17. What is the difference between a column name and an alias?
+
+                A column name is the actual name defined in the table structure.
+
+                An alias is a temporary name assigned in a query result. It does not rename the original table column.
+
+            18. Can we use an alias with aggregate functions?
+
+                Yes. Aliases make aggregate query results easier to understand.
+
+                Example:
+
+                SELECT SUM(salary) AS total_salary
+                FROM employees;
+
+            19. What is the difference between COUNT(1) and COUNT(*)?
+
+                Both count rows in a table in normal usage. COUNT(*) is the standard and clearest way to count all rows.
+
+            20. Can aggregate functions be used without GROUP BY?
+
+                Yes. Aggregate functions can calculate a result across the entire table without GROUP BY.
+
+                Example:
+
+                SELECT MAX(salary) FROM employees;
+
+            Important Interview Points
+        
+                1. Aggregate functions perform calculations on multiple rows.
+                2. COUNT(*) counts all rows.
+                3. COUNT(column_name) ignores NULL values.
+                4. SUM() calculates the total.
+                5. AVG() calculates the average.
+                6. MIN() returns the smallest value.
+                7. MAX() returns the largest value.
+                8. Aggregate functions generally ignore NULL values.
+                9. COUNT() returns 0 for an empty result; other common aggregate functions return NULL.
+                10. AS is used to assign an alias.
+                11. Aggregate functions can be used without GROUP BY.
+                12. Aggregate functions can be combined in a single SELECT query.
+
+            Quick Revision
+    
+                SELECT COUNT(*) FROM employees;
+
+                SELECT COUNT(salary) FROM employees;
+
+                SELECT SUM(salary) FROM employees;
+
+                SELECT AVG(salary) FROM employees;
+
+                SELECT MIN(salary) FROM employees;
+
+                SELECT MAX(salary) FROM employees;
+
+                SELECT
+                    COUNT(*) AS total_employees,
+                    SUM(salary) AS total_salary,
+                    AVG(salary) AS average_salary,
+                    MIN(salary) AS minimum_salary,
+                    MAX(salary) AS maximum_salary
+                FROM employees;
 
     -_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-
 
@@ -2024,6 +2887,312 @@ MySQL Programming Fundamentals - Notes and Study Guide
                 UPDATE → Modifies records
                 DELETE → Removes records
 
+        MySQL Interview Questions – Day 5
+
+            1. What are SQL Clauses?
+
+                SQL clauses are parts of an SQL query used to filter, sort, group and limit the data retrieved from a database.
+
+            2. What is the purpose of the SELECT clause?
+
+                SELECT is used to retrieve specific columns or all columns from a table.
+
+                Example:
+
+                SELECT emp_name, salary FROM employees;
+
+            3. What is the purpose of the FROM clause?
+
+                FROM specifies the table from which data should be retrieved.
+
+                Example:
+
+                SELECT * FROM employees;
+
+            4. What is the WHERE clause?
+
+                WHERE is used to filter records based on a specified condition.
+
+                Example:
+
+                SELECT * FROM employees
+                WHERE salary > 30000;
+
+            5. What is the difference between WHERE and HAVING?
+
+                WHERE:
+                - Filters individual rows before grouping.
+                - Cannot directly use aggregate functions in its condition.
+
+                HAVING:
+                - Filters groups after GROUP BY.
+                - Can use aggregate functions in its condition.
+
+                Example:
+
+                SELECT department, AVG(salary)
+                FROM employees
+                GROUP BY department
+                HAVING AVG(salary) > 40000;
+
+            6. What is the ORDER BY clause?
+
+                ORDER BY is used to sort query results in ascending or descending order.
+
+                Example:
+
+                SELECT * FROM employees
+                ORDER BY salary DESC;
+
+            7. What is the difference between ASC and DESC?
+
+                ASC sorts values in ascending order.
+                
+                DESC sorts values in descending order.
+
+                Note: ASC is the default sorting order.
+
+            8. What is the GROUP BY clause?
+
+                GROUP BY groups rows having the same values in specified columns. It is commonly used with aggregate functions.
+
+                Example:
+
+                SELECT department, COUNT(*)
+                FROM employees
+                GROUP BY department;
+
+            9. What is the difference between GROUP BY and ORDER BY?
+
+                GROUP BY groups rows having the same values.
+                
+                ORDER BY sorts the final query result.
+
+            10. Can we use GROUP BY without aggregate functions?
+
+                    Yes. GROUP BY can be used without aggregate functions to return distinct combinations of the grouped columns.
+
+                    Example:
+
+                    SELECT department
+                    FROM employees
+                    GROUP BY department;
+
+            11. What is the LIMIT clause?
+
+                LIMIT restricts the number of rows returned by a query.
+
+                Example:
+
+                SELECT * FROM employees
+                LIMIT 5;
+
+                This returns a maximum of 5 records.
+
+            12. What is OFFSET in MySQL?
+
+                OFFSET specifies how many rows should be skipped before returning records.
+
+                Example:
+
+                SELECT * FROM employees
+                LIMIT 5 OFFSET 10;
+
+                This skips the first 10 records and returns the next 5 records.
+
+            13. What is the DISTINCT keyword?
+
+                DISTINCT removes duplicate combinations from the selected columns in the query result.
+
+                Example:
+
+                SELECT DISTINCT department
+                FROM employees;
+
+            14. What is the BETWEEN operator?
+
+                BETWEEN checks whether a value falls within a specified range. Both boundary values are included.
+
+                Example:
+
+                SELECT * FROM employees
+                WHERE salary BETWEEN 30000 AND 50000;
+
+            15. What is the IN operator?
+
+                IN checks whether a column value matches any value from a specified list.
+
+                Example:
+
+                SELECT * FROM employees
+                WHERE city IN ('Pune', 'Mumbai', 'Delhi');
+
+            16. What is the LIKE operator?
+
+                LIKE is used to search for a specified pattern in a column.
+
+                Wildcards:
+                
+                % – Matches zero or more characters.
+                
+                _ – Matches exactly one character.
+
+                Example:
+
+                SELECT * FROM employees
+                WHERE emp_name LIKE 'A%';
+
+                This returns employee names starting with A.
+
+            17. What is the difference between IN and BETWEEN?
+
+                IN checks whether a value matches any value in a given list.
+                
+                BETWEEN checks whether a value falls within a specified range, including both boundaries.
+
+            18. What is the difference between % and _ in LIKE?
+
+                % matches zero or more characters.
+                
+                _ matches exactly one character.
+
+            19. What is the UNION operator?
+
+                UNION combines the results of two or more SELECT queries and removes duplicate rows.
+
+                Example:
+
+                SELECT city FROM employees
+                UNION
+                SELECT city FROM customers;
+
+            20. What is the difference between UNION and UNION ALL?
+
+                UNION combines query results and removes duplicate rows.
+                
+                UNION ALL combines query results and keeps duplicate rows.
+
+            21. What conditions must be satisfied when using UNION?
+
+                - Each SELECT query must return the same number of columns.
+                - Corresponding columns must have compatible data types.
+                - Columns should appear in the same order.
+
+            22. What is the difference between UPDATE and DELETE?
+
+                UPDATE modifies existing records.
+                
+                DELETE removes existing records.
+
+                Example:
+
+                UPDATE employees
+                SET salary = 50000
+                WHERE emp_id = 1;
+
+                DELETE FROM employees
+                WHERE emp_id = 1;
+
+            23. Why is the WHERE clause important in UPDATE and DELETE?
+
+                WHERE specifies which records should be modified or deleted.
+
+                Without WHERE, UPDATE modifies all rows and DELETE removes all rows from the table.
+
+            24. What is the logical execution order of SQL clauses?
+
+                The simplified logical processing order of a SELECT query is:
+
+                1. FROM
+                2. WHERE
+                3. GROUP BY
+                4. HAVING
+                5. SELECT
+                6. ORDER BY
+                7. LIMIT
+
+            25. Can we use WHERE and HAVING together?
+
+                Yes. WHERE filters individual rows before grouping, while HAVING filters the resulting groups.
+
+                Example:
+
+                SELECT department, AVG(salary) AS avg_salary
+                FROM employees
+                WHERE salary > 20000
+                GROUP BY department
+                HAVING AVG(salary) > 40000;
+
+            Important Interview Points
+
+                1. WHERE filters individual rows.
+                2. HAVING filters grouped results.
+                3. GROUP BY is commonly used with aggregate functions.
+                4. ORDER BY sorts records.
+                5. ASC is the default sorting order.
+                6. DESC sorts records in descending order.
+                7. LIMIT restricts the number of returned rows.
+                8. OFFSET skips a specified number of rows.
+                9. DISTINCT removes duplicate combinations from query results.
+                10. BETWEEN includes both boundary values.
+                11. IN checks values against a list.
+                12. LIKE is used for pattern matching.
+                13. % matches zero or more characters.
+                14. _ matches exactly one character.
+                15. UNION removes duplicates.
+                16. UNION ALL keeps duplicates.
+                17. UPDATE modifies records.
+                18. DELETE removes records.
+                19. Always use WHERE carefully with UPDATE and DELETE.
+                20. HAVING is processed after GROUP BY.
+
+            Quick Revision
+
+                SELECT * FROM employees;
+
+                SELECT * FROM employees WHERE salary > 30000;
+
+                SELECT * FROM employees ORDER BY salary DESC;
+
+                SELECT department, COUNT(*)
+                FROM employees
+                GROUP BY department;
+
+                SELECT department, AVG(salary)
+                FROM employees
+                GROUP BY department
+                HAVING AVG(salary) > 40000;
+
+                SELECT * FROM employees LIMIT 5;
+
+                SELECT * FROM employees LIMIT 5 OFFSET 10;
+
+                SELECT DISTINCT department FROM employees;
+
+                SELECT * FROM employees
+                WHERE salary BETWEEN 30000 AND 50000;
+
+                SELECT * FROM employees
+                WHERE city IN ('Pune', 'Mumbai');
+
+                SELECT * FROM employees
+                WHERE emp_name LIKE 'A%';
+
+                SELECT city FROM employees
+                UNION
+                SELECT city FROM customers;
+
+                SELECT city FROM employees
+                UNION ALL
+                SELECT city FROM customers;
+
+                UPDATE employees
+                SET salary = 50000
+                WHERE emp_id = 1;
+
+                DELETE FROM employees
+                WHERE emp_id = 1;
+
     -_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-
         
     Internship Day 37 (30/10/26):-
@@ -2146,6 +3315,259 @@ MySQL Programming Fundamentals - Notes and Study Guide
                 FULL OUTER JOIN - all rows from both sides; emulate in MySQL with UNION
                 CROSS JOIN      - every possible row combination
                 SELF JOIN       - join a table to itself
+
+        MySQL Interview Questions – Day 6
+        
+            1. What are Joins in MySQL?
+
+                Joins are used to combine records from two or more tables based on a related column between them.
+
+            2. Why do we use Joins in MySQL?
+
+                Joins help retrieve related data stored in multiple tables without duplicating the same information.
+
+            3. What are the different types of Joins in MySQL?
+
+                INNER JOIN
+                LEFT JOIN
+                RIGHT JOIN
+                CROSS JOIN
+                SELF JOIN
+
+                FULL OUTER JOIN is not directly supported in MySQL, but similar results can be obtained using LEFT JOIN and RIGHT JOIN with UNION.
+
+            4. What is INNER JOIN?
+
+                INNER JOIN returns only the records that have matching values in both tables.
+
+                Example:
+
+                SELECT employees.emp_name, departments.dept_name
+                FROM employees
+                INNER JOIN departments
+                ON employees.dept_id = departments.dept_id;
+
+            5. What is LEFT JOIN?
+
+                LEFT JOIN returns all records from the left table and matching records from the right table.
+
+                If there is no matching record in the right table, NULL values are returned for its columns.
+
+                Example:
+
+                SELECT employees.emp_name, departments.dept_name
+                FROM employees
+                LEFT JOIN departments
+                ON employees.dept_id = departments.dept_id;
+
+            6. What is RIGHT JOIN?
+
+                RIGHT JOIN returns all records from the right table and matching records from the left table.
+
+                If there is no matching record in the left table, NULL values are returned for its columns.
+
+                Example:
+
+                SELECT employees.emp_name, departments.dept_name
+                FROM employees
+                RIGHT JOIN departments
+                ON employees.dept_id = departments.dept_id;
+
+            7. What is the difference between INNER JOIN and LEFT JOIN?
+
+                INNER JOIN returns only matching records from both tables.
+
+                LEFT JOIN returns all records from the left table, including unmatched records from the left table.
+
+            8. What is the difference between LEFT JOIN and RIGHT JOIN?
+
+                LEFT JOIN keeps all records from the left table.
+
+                RIGHT JOIN keeps all records from the right table.
+
+            9. What is FULL OUTER JOIN?
+
+                FULL OUTER JOIN returns all records from both tables, including matching and non-matching records.
+
+                MySQL does not directly support FULL OUTER JOIN.
+
+            10. How can we perform FULL OUTER JOIN in MySQL?
+
+                We can combine LEFT JOIN and RIGHT JOIN using UNION.
+
+                Example:
+
+                SELECT employees.emp_name, departments.dept_name
+                FROM employees
+                LEFT JOIN departments
+                ON employees.dept_id = departments.dept_id
+
+                UNION
+
+                SELECT employees.emp_name, departments.dept_name
+                FROM employees
+                RIGHT JOIN departments
+                ON employees.dept_id = departments.dept_id;
+
+            11. What is CROSS JOIN?
+
+                CROSS JOIN returns the Cartesian product of two tables.
+
+                It combines every row of the first table with every row of the second table.
+
+                Example:
+
+                SELECT employees.emp_name, departments.dept_name
+                FROM employees
+                CROSS JOIN departments;
+
+            12. What is SELF JOIN?
+
+                SELF JOIN is used to join a table with itself.
+
+                It is useful when records in the same table are related to each other.
+
+                Example:
+
+                SELECT e.emp_name AS employee,
+                    m.emp_name AS manager
+                FROM employees e
+                INNER JOIN employees m
+                ON e.manager_id = m.emp_id;
+
+            13. What is the difference between CROSS JOIN and INNER JOIN?
+
+                CROSS JOIN returns every possible combination of rows from both tables.
+
+                INNER JOIN returns only records that satisfy the join condition.
+
+            14. What is an ON clause in JOIN?
+
+                ON specifies the condition used to match records between two tables.
+
+                Example:
+
+                SELECT *
+                FROM employees
+                INNER JOIN departments
+                ON employees.dept_id = departments.dept_id;
+
+            15. What is the difference between ON and WHERE in JOIN queries?
+
+                ON specifies the condition used to match records between tables.
+
+                WHERE filters the records returned by the query.
+
+                Example:
+
+                SELECT employees.emp_name, departments.dept_name
+                FROM employees
+                INNER JOIN departments
+                ON employees.dept_id = departments.dept_id
+                WHERE departments.dept_name = 'IT';
+
+            16. Can we use WHERE with JOIN?
+
+                Yes. WHERE can be used with JOIN to filter the combined result.
+
+                Example:
+
+                SELECT employees.emp_name, departments.dept_name
+                FROM employees
+                INNER JOIN departments
+                ON employees.dept_id = departments.dept_id
+                WHERE departments.dept_name = 'IT';
+
+            17. Can we use GROUP BY with JOIN?
+
+                Yes. GROUP BY can be used with JOIN to group combined records and perform aggregate calculations.
+
+                Example:
+
+                SELECT departments.dept_name, COUNT(employees.emp_id) AS total_employees
+                FROM departments
+                LEFT JOIN employees
+                ON departments.dept_id = employees.dept_id
+                GROUP BY departments.dept_id, departments.dept_name;
+
+            18. Can we use multiple JOINs in a single query?
+
+                Yes. We can join multiple tables in a single query by specifying the required JOIN conditions.
+
+                Example:
+
+                SELECT employees.emp_name,
+                    departments.dept_name,
+                    locations.city
+                FROM employees
+                INNER JOIN departments
+                ON employees.dept_id = departments.dept_id
+                INNER JOIN locations
+                ON departments.location_id = locations.location_id;
+
+            19. What happens when there is no matching record in LEFT JOIN?
+
+                All records from the left table are returned, and the columns from the right table contain NULL for unmatched records.
+
+            20. What is a Cartesian Product?
+
+                A Cartesian Product is the combination of every row from one table with every row from another table.
+
+                If the first table has 3 rows and the second table has 4 rows, the result contains 12 rows.
+
+            Important Interview Points
+
+                1. JOIN combines records from multiple tables.
+                2. INNER JOIN returns only matching records.
+                3. LEFT JOIN returns all records from the left table.
+                4. RIGHT JOIN returns all records from the right table.
+                5. MySQL does not directly support FULL OUTER JOIN.
+                6. FULL OUTER JOIN-like results can be achieved using LEFT JOIN UNION RIGHT JOIN.
+                7. CROSS JOIN returns the Cartesian product.
+                8. SELF JOIN joins a table with itself.
+                9. ON specifies the matching condition.
+                10. WHERE filters the query result.
+                11. GROUP BY groups joined records.
+                12. Multiple JOINs can be used in one query.
+
+            Quick Revision
+
+                SELECT *
+                FROM employees
+                INNER JOIN departments
+                ON employees.dept_id = departments.dept_id;
+
+                SELECT *
+                FROM employees
+                LEFT JOIN departments
+                ON employees.dept_id = departments.dept_id;
+
+                SELECT *
+                FROM employees
+                RIGHT JOIN departments
+                ON employees.dept_id = departments.dept_id;
+
+                SELECT *
+                FROM employees
+                CROSS JOIN departments;
+
+                SELECT e.emp_name AS employee,
+                    m.emp_name AS manager
+                FROM employees e
+                INNER JOIN employees m
+                ON e.manager_id = m.emp_id;
+
+                SELECT employees.emp_name, departments.dept_name
+                FROM employees
+                INNER JOIN departments
+                ON employees.dept_id = departments.dept_id
+                WHERE departments.dept_name = 'IT';
+
+                SELECT departments.dept_name, COUNT(employees.emp_id)
+                FROM departments
+                LEFT JOIN employees
+                ON departments.dept_id = employees.dept_id
+                GROUP BY departments.dept_id, departments.dept_name;
 
     -_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-
 
@@ -2285,6 +3707,265 @@ MySQL Programming Fundamentals - Notes and Study Guide
                 CREATE USER       - creates a MySQL user
                 GRANT             - gives privileges
                 REVOKE            - removes privileges
+
+        MySQL Interview Questions – Day 7
+            
+            1. What is a Transaction in MySQL?
+
+                A transaction is a group of SQL operations treated as a single unit of work. Either all operations are successfully committed or changes can be rolled back.
+
+            2. What are the four properties of ACID in MySQL?
+
+                ACID stands for:
+
+                A – Atomicity: All operations in a transaction succeed together or are rolled back.
+
+                C – Consistency: A transaction keeps the database in a valid state.
+
+                I – Isolation: Concurrent transactions should not interfere with each other improperly.
+
+                D – Durability: Once committed, changes remain saved even after a system failure.
+
+            3. What is START TRANSACTION?
+
+                START TRANSACTION begins a new transaction.
+
+                Example:
+
+                START TRANSACTION;
+
+                UPDATE employees
+                SET salary = 50000
+                WHERE emp_id = 1;
+
+            4. What is COMMIT in MySQL?
+
+                COMMIT permanently saves the changes made during the current transaction.
+
+                Example:
+
+                START TRANSACTION;
+
+                UPDATE employees
+                SET salary = 50000
+                WHERE emp_id = 1;
+
+                COMMIT;
+
+            5. What is ROLLBACK in MySQL?
+
+                ROLLBACK cancels changes made during the current transaction that have not been committed.
+
+                Example:
+
+                START TRANSACTION;
+
+                DELETE FROM employees
+                WHERE emp_id = 1;
+
+                ROLLBACK;
+
+                The deleted record is restored if the transaction is supported by a transactional storage engine.
+
+            6. What is the difference between COMMIT and ROLLBACK?
+
+                COMMIT saves transaction changes permanently.
+
+                ROLLBACK cancels uncommitted transaction changes.
+
+            7. Can we use ROLLBACK after COMMIT?
+
+                No. Once COMMIT is executed, the changes are permanently saved and cannot be undone using ROLLBACK.
+
+            8. What is SAVEPOINT in MySQL?
+
+                SAVEPOINT creates a temporary point inside a transaction to which we can roll back without cancelling the entire transaction.
+
+                Example:
+
+                START TRANSACTION;
+
+                INSERT INTO employees VALUES (1, 'Amit', 30000);
+
+                SAVEPOINT sp1;
+
+                INSERT INTO employees VALUES (2, 'Priya', 40000);
+
+                ROLLBACK TO sp1;
+
+                COMMIT;
+
+                The second INSERT is cancelled, while the first INSERT is committed.
+
+            9. What is ROLLBACK TO SAVEPOINT?
+
+                It rolls back the transaction to a previously created savepoint without ending the entire transaction.
+
+                Syntax:
+
+                ROLLBACK TO SAVEPOINT savepoint_name;
+
+            10. What is the difference between ROLLBACK and ROLLBACK TO SAVEPOINT?
+
+                ROLLBACK cancels all uncommitted changes in the current transaction.
+
+                ROLLBACK TO SAVEPOINT cancels only the changes made after the specified savepoint.
+
+            11. What is the difference between SAVEPOINT and COMMIT?
+
+                SAVEPOINT creates a point within a transaction to which we can return.
+
+                COMMIT permanently saves all changes made in the transaction.
+
+            12. What is the default storage engine in MySQL?
+
+                In modern MySQL versions, InnoDB is the default storage engine.
+
+                InnoDB supports transactions, COMMIT, ROLLBACK and foreign keys.
+
+            13. Can we use ROLLBACK with every MySQL table?
+
+                No. ROLLBACK works with transactional storage engines such as InnoDB.
+
+                Non-transactional storage engines such as MyISAM do not support transaction rollback.
+
+            14. What is DCL in MySQL?
+
+                DCL stands for Data Control Language.
+
+                It is used to control database access and user permissions.
+
+                Main commands:
+
+                GRANT
+                REVOKE
+
+            15. What is the purpose of CREATE USER?
+
+                CREATE USER is used to create a new MySQL user account.
+
+                Example:
+
+                CREATE USER 'testuser'@'localhost'
+                IDENTIFIED BY 'password123';
+
+            16. What is the purpose of GRANT?
+
+                GRANT provides specific permissions to a MySQL user.
+
+                Example:
+
+                GRANT SELECT, INSERT
+                ON company.*
+                TO 'testuser'@'localhost';
+
+                This gives the user SELECT and INSERT permissions on all tables in the company database.
+
+            17. What is the purpose of REVOKE?
+
+                REVOKE removes previously granted permissions from a MySQL user.
+
+                Example:
+
+                REVOKE INSERT
+                ON company.*
+                FROM 'testuser'@'localhost';
+
+            18. What is the difference between GRANT and REVOKE?
+
+                GRANT provides permissions to a user.
+
+                REVOKE removes permissions from a user.
+
+            19. What are the common privileges in MySQL?
+
+                SELECT – Allows reading records.
+
+                INSERT – Allows inserting records.
+
+                UPDATE – Allows modifying records.
+
+                DELETE – Allows deleting records.
+
+                CREATE – Allows creating databases or tables, depending on the granted scope.
+
+                DROP – Allows dropping databases or tables, depending on the granted scope.
+
+            20. What is the difference between a MySQL user and a database?
+
+                A user is an account used to access MySQL.
+
+                A database is an organized collection of tables and other database objects.
+
+            21. How do you check the current MySQL user?
+
+                SELECT USER();
+
+            22. How do you display the permissions granted to a user?
+
+                SHOW GRANTS FOR 'testuser'@'localhost';
+
+            Important Interview Points
+
+                1. A transaction is a group of SQL operations treated as one unit.
+                2. ACID stands for Atomicity, Consistency, Isolation and Durability.
+                3. START TRANSACTION begins a transaction.
+                4. COMMIT permanently saves transaction changes.
+                5. ROLLBACK cancels uncommitted changes.
+                6. ROLLBACK cannot undo changes after COMMIT.
+                7. SAVEPOINT creates a rollback point inside a transaction.
+                8. ROLLBACK TO SAVEPOINT cancels changes after that savepoint.
+                9. InnoDB supports transactions and foreign keys.
+                10. MyISAM does not support transaction rollback.
+                11. DCL controls database permissions.
+                12. GRANT provides permissions.
+                13. REVOKE removes permissions.
+                14. CREATE USER creates a MySQL account.
+                15. SHOW GRANTS displays user permissions.
+
+            Quick Revision
+
+                START TRANSACTION;
+
+                UPDATE employees
+                SET salary = 50000
+                WHERE emp_id = 1;
+
+                COMMIT;
+
+                START TRANSACTION;
+
+                DELETE FROM employees
+                WHERE emp_id = 1;
+
+                ROLLBACK;
+
+                START TRANSACTION;
+
+                INSERT INTO employees VALUES (1, 'Amit', 30000);
+
+                SAVEPOINT sp1;
+
+                INSERT INTO employees VALUES (2, 'Priya', 40000);
+
+                ROLLBACK TO SAVEPOINT sp1;
+
+                COMMIT;
+
+                CREATE USER 'testuser'@'localhost'
+                IDENTIFIED BY 'password123';
+
+                GRANT SELECT, INSERT
+                ON company.*
+                TO 'testuser'@'localhost';
+
+                REVOKE INSERT
+                ON company.*
+                FROM 'testuser'@'localhost';
+
+                SHOW GRANTS FOR 'testuser'@'localhost';
+
+                SELECT USER();
 
     -_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-
 
@@ -2458,5 +4139,333 @@ MySQL Programming Fundamentals - Notes and Study Guide
                 CREATE INDEX - create an index
                 DROP INDEX - remove an index
                 CASE - return a value based on conditions
+
+        MySQL Interview Questions – Day 8
+
+            1. What is ALTER TABLE in MySQL?
+
+                ALTER TABLE is used to modify the structure of an existing table, such as adding, deleting, renaming or modifying columns.
+
+                Example:
+
+                ALTER TABLE employees
+                ADD city VARCHAR(30);
+
+            2. How do you add a new column to an existing table?
+
+                We use ALTER TABLE with ADD.
+
+                Syntax:
+
+                ALTER TABLE table_name
+                ADD column_name datatype;
+
+                Example:
+
+                ALTER TABLE employees
+                ADD city VARCHAR(30);
+
+            3. How do you modify the data type of an existing column?
+
+                We use MODIFY with ALTER TABLE.
+
+                Syntax:
+
+                ALTER TABLE table_name
+                MODIFY column_name new_datatype;
+
+                Example:
+
+                ALTER TABLE employees
+                MODIFY emp_name CHAR(50);
+
+            4. How do you rename an existing column in MySQL?
+
+                We use RENAME COLUMN.
+
+                Syntax:
+
+                ALTER TABLE table_name
+                RENAME COLUMN old_name TO new_name;
+
+                Example:
+
+                ALTER TABLE employees
+                RENAME COLUMN emp_name TO employee_name;
+
+            5. How do you delete a column from an existing table?
+
+                We use DROP COLUMN.
+
+                Syntax:
+
+                ALTER TABLE table_name
+                DROP COLUMN column_name;
+
+                Example:
+
+                ALTER TABLE employees
+                DROP COLUMN city;
+
+            6. What is the difference between MODIFY and CHANGE in MySQL?
+
+                MODIFY changes a column's data type or definition without renaming it.
+
+                CHANGE can rename a column and also modify its definition.
+
+                Example:
+
+                ALTER TABLE employees
+                MODIFY salary DECIMAL(10,2);
+
+                ALTER TABLE employees
+                CHANGE emp_name employee_name VARCHAR(50);
+
+            7. How do you rename a table in MySQL?
+
+                We use RENAME TABLE.
+
+                Syntax:
+
+                RENAME TABLE old_table_name TO new_table_name;
+
+                Example:
+
+                RENAME TABLE departments TO streamline;
+
+            8. Can we rename a database directly using RENAME DATABASE?
+
+                No. MySQL does not provide a direct RENAME DATABASE statement.
+
+                A database can be renamed by creating a new database, moving its objects and data, and then removing the old database after verification.
+
+            9. What is DROP DATABASE?
+
+                DROP DATABASE permanently deletes a database and its objects.
+
+                Syntax:
+
+                DROP DATABASE database_name;
+
+            10. What is the difference between DROP TABLE and TRUNCATE TABLE?
+
+                DROP TABLE removes the complete table, including its structure and data.
+
+                TRUNCATE TABLE removes all records but keeps the table structure.
+
+            11. What is a VIEW in MySQL?
+
+                A VIEW is a virtual table based on the result of a SELECT query.
+
+                It stores the query definition rather than storing a separate copy of the result data.
+
+            12. Why do we use VIEW in MySQL?
+
+                Views are used to simplify complex queries, restrict access to selected columns or rows, and present data in a reusable format.
+
+            13. How do you create a VIEW?
+
+                We use CREATE VIEW with AS and a SELECT statement.
+
+                Syntax:
+
+                CREATE VIEW view_name AS
+                SELECT column1, column2
+                FROM table_name;
+
+                Example:
+
+                CREATE VIEW high_sal_emp AS
+                SELECT emp_name, salary
+                FROM employees
+                WHERE salary > 50000;
+
+            14. How do you retrieve data from a VIEW?
+
+                We use SELECT just like a normal table.
+
+                Example:
+
+                SELECT * FROM high_sal_emp;
+
+            15. How do you delete a VIEW?
+
+                We use DROP VIEW.
+
+                Syntax:
+
+                DROP VIEW view_name;
+
+                Example:
+
+                DROP VIEW high_sal_emp;
+
+            16. What is the difference between a TABLE and a VIEW?
+
+                TABLE:
+                - Stores data physically.
+                - Contains rows and columns.
+                - Data is directly stored in the table.
+
+                VIEW:
+                - Stores a SELECT query definition.
+                - Displays data from underlying tables.
+                - Generally does not store a separate copy of the result data.
+
+            17. What is an INDEX in MySQL?
+
+                An INDEX is a database structure that helps MySQL find records faster without scanning every row of a table.
+
+            18. Why do we use INDEX in MySQL?
+
+                Indexes improve the speed of data retrieval, especially when searching or filtering large tables.
+
+            19. How do you create an INDEX?
+
+                We use CREATE INDEX.
+
+                Syntax:
+
+                CREATE INDEX index_name
+                ON table_name(column_name);
+
+                Example:
+
+                CREATE INDEX idx_salary
+                ON employees(salary);
+
+            20. How do you delete an INDEX?
+
+                We use DROP INDEX.
+
+                Syntax:
+
+                DROP INDEX index_name
+                ON table_name;
+
+                Example:
+
+                DROP INDEX idx_salary
+                ON employees;
+
+            21. What is the difference between INDEX and VIEW?
+
+                INDEX:
+                - Improves data retrieval performance.
+                - Helps MySQL locate records faster.
+                - Requires additional storage.
+
+                VIEW:
+                - Represents the result of a SELECT query.
+                - Simplifies data access.
+                - Usually does not store a separate copy of the result data.
+
+            22. Does an INDEX improve every SQL operation?
+
+                No. Indexes mainly improve suitable data retrieval operations.
+
+                They also require storage and can slow down INSERT, UPDATE and DELETE operations because indexes may need to be updated.
+
+            23. What is the CASE statement in MySQL?
+
+                CASE is used to apply conditional logic in SQL queries. It returns a value based on the first matching condition.
+
+                Example:
+
+                SELECT emp_name, salary,
+                CASE
+                    WHEN salary < 30000 THEN 'Low'
+                    WHEN salary <= 70000 THEN 'Medium'
+                    ELSE 'High'
+                END AS salary_category
+                FROM employees;
+
+            24. What is the difference between CASE and IF in MySQL?
+
+                CASE supports multiple conditions and is useful for handling several possible outcomes.
+
+                IF() is a function that checks a condition and returns one value if true and another if false.
+
+                Example:
+
+                SELECT emp_name,
+                    IF(salary > 50000, 'High', 'Low') AS category
+                FROM employees;
+
+            25. Can we use CASE inside a SELECT statement?
+
+                Yes. CASE can be used inside SELECT to generate calculated or conditional result columns.
+
+                Example:
+
+                SELECT emp_name,
+                CASE
+                    WHEN salary >= 50000 THEN 'Eligible'
+                    ELSE 'Not Eligible'
+                END AS status
+                FROM employees;
+
+            Important Interview Points
+
+                1. ALTER TABLE modifies an existing table structure.
+                2. ADD adds a new column.
+                3. MODIFY changes a column definition.
+                4. CHANGE can rename and modify a column.
+                5. RENAME TABLE changes a table name.
+                6. MySQL does not directly support RENAME DATABASE.
+                7. DROP DATABASE deletes the complete database.
+                8. TRUNCATE removes all records but keeps the table structure.
+                9. VIEW is a virtual table based on a SELECT query.
+                10. CREATE VIEW creates a view.
+                11. DROP VIEW deletes a view.
+                12. INDEX improves suitable data retrieval operations.
+                13. CREATE INDEX creates an index.
+                14. DROP INDEX removes an index.
+                15. Indexes require additional storage and can affect write performance.
+                16. CASE is used for conditional logic in SQL queries.
+                17. CASE returns the result of the first matching WHEN condition.
+
+            Quick Revision
+
+                ALTER TABLE employees
+                ADD city VARCHAR(30);
+
+                ALTER TABLE employees
+                MODIFY salary DECIMAL(10,2);
+
+                ALTER TABLE employees
+                RENAME COLUMN emp_name TO employee_name;
+
+                ALTER TABLE employees
+                DROP COLUMN city;
+
+                RENAME TABLE departments TO streamline;
+
+                DROP DATABASE database_name;
+
+                TRUNCATE TABLE employees;
+
+                CREATE VIEW high_sal_emp AS
+                SELECT emp_name, salary
+                FROM employees
+                WHERE salary > 50000;
+
+                SELECT * FROM high_sal_emp;
+
+                DROP VIEW high_sal_emp;
+
+                CREATE INDEX idx_salary
+                ON employees(salary);
+
+                DROP INDEX idx_salary
+                ON employees;
+
+                SELECT emp_name, salary,
+                CASE
+                    WHEN salary < 30000 THEN 'Low'
+                    WHEN salary <= 70000 THEN 'Medium'
+                    ELSE 'High'
+                END AS salary_category
+                FROM employees;
 
     -_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-
