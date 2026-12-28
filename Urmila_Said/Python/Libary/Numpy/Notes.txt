@@ -20,10 +20,10 @@ We can use NumPy for:
 
 2.Installation of NumPy
 Before using NumPy, we need to install it.
-pip install numpy
+- pip install numpy
 
-- Import NumPy 
-import numpy as np
+Import NumPy 
+- import numpy as np
 
 Explanation:
 - import – Used to import a library.

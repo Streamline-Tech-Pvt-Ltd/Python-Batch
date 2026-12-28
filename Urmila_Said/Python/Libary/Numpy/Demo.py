@@ -7,13 +7,13 @@
 
 # Numpy
 import numpy as np
-# num3 = np.array([10,20,30,40,50])
-# result = num3 + 2
-# result1 = num3 * 2
-# result2 = num3 - 2
-# print(result)
-# print(result1)
-# print(result2)
+num3 = np.array([10,20,30,40,50])
+result = num3 + 2
+result1 = num3 * 2
+result2 = num3 - 2
+print(result)
+print(result1)
+print(result2)
 
 
 arr1 = np.array([10,20,30.4,40,50]) # 1-Dimensional Array
