@@ -1,0 +1,380 @@
+Internship Day __(26/12/26):-
+
+    Python Library Notes: Day 1 - NumPy Basics:-
+
+        1. Introduction to NumPy:-
+
+            * Definition: NumPy (Numerical Python) is a Python library used for fast calculations on arrays.
+            * The main object in NumPy is called ndarray (N-dimensional array).
+            * NumPy is commonly imported with the short name np.
+
+            1. What is NumPy? :-
+
+                NumPy helps us store and process a large amount of numeric data easily.
+
+                * It supports 1-D, 2-D and multidimensional arrays.
+                * It has many built-in mathematical functions.
+
+            2. Why Do We Use NumPy? :-
+
+                * It is faster than a Python list for large numeric data (for example, 1 million values).
+                * It performs operations on all elements without writing a loop.
+                * It uses less memory than a list for numeric data.
+
+            3. Where is it Used? :-
+
+                * Data analysis and data science.
+                * Machine learning and image processing.
+
+        2. Installation and Import:-
+
+            1. Install the Library:-
+
+                Run in terminal (virtual environment must be active):
+
+                Command:
+                    pip install numpy
+
+            2. Import the Library:-
+
+                Syntax:
+                    import numpy as np
+
+                Here:
+                    * numpy is the name of the library.
+                    * np is the short name used in the code.
+
+        3. Python List vs NumPy Array:-
+
+            Example:
+
+                File: demo.py
+
+                    import numpy as np
+
+                    num = [10, 20, 30, 40, 50]
+                    num2 = []
+                    for i in num:
+                        num2.append(i * 2)
+                    print(num2)
+
+                    num3 = np.array([10, 20, 30, 40, 50])
+                    print(num3 * 2)
+
+            Output:
+                [20, 40, 60, 80, 100]
+                [ 20  40  60  80 100]
+
+            Here:
+                * A list needs a loop to multiply every element.
+                * A NumPy array multiplies every element directly.
+                * np.array() converts a list into a NumPy array.
+
+        4. Types of Arrays:-
+
+            Syntax:
+                np.array(list_name)
+
+            Example:
+
+                File: demo.py
+
+                    import numpy as np
+
+                    arr1 = np.array([10, 20, 30.4, 40, 50])
+                    arr2 = np.array([[10, 20, 30], [40, 50, 60]])
+                    arr3 = np.array([[[10, 20, 30], [40, 50, 60]],
+                                     [[70, 80, 90], [100, 110, 120]]])
+
+                    print(arr1)
+                    print(arr2)
+                    print(arr3)
+
+            Output:
+                [10.  20.  30.4 40.  50. ]
+                [[10 20 30]
+                 [40 50 60]]
+                [[[ 10  20  30]
+                  [ 40  50  60]]
+
+                 [[ 70  80  90]
+                  [100 110 120]]]
+
+            Here:
+                * arr1 is a 1-Dimensional array (a single row of values).
+                * arr2 is a 2-Dimensional array (rows and columns).
+                * arr3 is a 3-Dimensional array (a group of 2-D arrays).
+                * arr1 has one decimal value (30.4), so all values become float.
+
+        5. Array Creation Functions:-
+
+            Example:
+
+                File: demo.py
+
+                    import numpy as np
+
+                    print(np.zeros((2, 3)))
+                    print(np.ones((2, 3)))
+                    print(np.full((3, 4), 5))
+                    print(np.arange(1, 11, 2))
+                    print(np.eye(3))
+
+            Output:
+                [[0. 0. 0.]
+                 [0. 0. 0.]]
+                [[1. 1. 1.]
+                 [1. 1. 1.]]
+                [[5 5 5 5]
+                 [5 5 5 5]
+                 [5 5 5 5]]
+                [1 3 5 7 9]
+                [[1. 0. 0.]
+                 [0. 1. 0.]
+                 [0. 0. 1.]]
+
+            Here:
+                * zeros(shape) creates an array filled with 0.
+                * ones(shape) creates an array filled with 1.
+                * full(shape, value) creates an array filled with the given value.
+                * arange(start, stop, step) creates values in a range. The stop value is not included.
+                * eye(n) creates an identity matrix (1 on the diagonal, 0 elsewhere).
+
+        6. Array Properties and astype():-
+
+            Example:
+
+                File: demo.py
+
+                    import numpy as np
+
+                    arr = np.array([[10, 20, 30], [40, 50, 60]])
+                    print(arr.dtype)
+                    print(arr.shape)
+                    print(arr.size)
+                    print(arr.ndim)
+
+                    demo = arr.astype(float)
+                    print(demo.dtype)
+
+            Output:
+                int64
+                (2, 3)
+                6
+                2
+                float64
+
+            Here:
+                * dtype gives the data type of the elements.
+                * shape gives the number of rows and columns.
+                * size gives the total number of elements.
+                * ndim gives the number of dimensions.
+                * astype() creates a new array with the changed data type.
+
+            Note:
+                Some older NumPy versions on Windows show int32 instead of int64.
+
+        7. Aggregate Functions:-
+
+            Aggregate functions work on many values and return a single result.
+
+            Example:
+
+                File: demo.py
+
+                    import numpy as np
+
+                    arr = np.array([10, 20, 30, 40, 50, 60, 70, 80, 90, 100])
+                    print(np.mean(arr))
+                    print(np.median(arr))
+                    print(np.std(arr))
+                    print(np.var(arr))
+                    print(np.sum(arr))
+                    print(np.min(arr))
+                    print(np.max(arr))
+
+            Output:
+                55.0
+                55.0
+                28.722813232690143
+                825.0
+                550
+                10
+                100
+
+            Here:
+                * mean() gives the average.
+                * median() gives the middle value of sorted data.
+                * std() gives the standard deviation (spread of data).
+                * var() gives the variance (square of standard deviation).
+                * sum() gives the total.
+                * min() and max() give the smallest and largest value.
+
+        8. Indexing, Slicing and Filtering:-
+
+            Example:
+
+                File: demo.py
+
+                    import numpy as np
+
+                    arr = np.array([10, 20, 30, 40, 50, 60, 70, 80, 90, 100])
+                    print(arr[0])
+                    print(arr[3:6])
+                    print(arr[[2, 5, 8]])
+                    print(arr[arr > 50])
+
+            Output:
+                10
+                [40 50 60]
+                [30 60 90]
+                [ 60  70  80  90 100]
+
+            Here:
+                * Indexing gets one element. Index starts from 0.
+                * Slicing [3:6] gets elements from index 3 to 5.
+                * Fancy indexing gets many elements using a list of indexes.
+                * Boolean masking (filtering) gets elements that satisfy a condition.
+
+        9. Operators:-
+
+            Example:
+
+                File: demo.py
+
+                    import numpy as np
+
+                    num = np.array([10, 20, 30, 40, 50])
+                    print(num + 2)
+                    print(num - 2)
+                    print(num * 2)
+                    print(num / 2)
+                    print(num % 3)
+                    print(num ** 2)
+                    print(num // 3)
+
+            Output:
+                [12 22 32 42 52]
+                [ 8 18 28 38 48]
+                [ 20  40  60  80 100]
+                [ 5. 10. 15. 20. 25.]
+                [1 2 0 1 2]
+                [ 100  400  900 1600 2500]
+                [ 3  6 10 13 16]
+
+            Here:
+                * Every operator is applied to each element of the array.
+
+        10. Reshaping and Flattening:-
+
+            Example:
+
+                File: demo.py
+
+                    import numpy as np
+
+                    arr = np.array([[10, 20, 30], [40, 50, 60]])
+                    print(arr.reshape(3, 2))
+                    print(arr.flatten())
+                    print(arr.ravel())
+
+            Output:
+                [[10 20]
+                 [30 40]
+                 [50 60]]
+                [10 20 30 40 50 60]
+                [10 20 30 40 50 60]
+
+            Here:
+                * reshape() changes the shape. The total number of elements must stay the same.
+                * flatten() returns a 1-D copy of the array.
+                * ravel() returns a 1-D view of the array whenever possible.
+
+            Note:
+                reshape() does not change the shape of the original array. It usually returns a view, so changing its values can also change the original.
+
+        11. Difference Between Concepts:-
+
+            1. Difference Between Python List and NumPy Array:-
+
+                | Python List                  | NumPy Array                  |
+                |------------------------------|------------------------------|
+                | Can store mixed data types   | Stores one data type         |
+                | Slower for large calculations| Faster for large calculations|
+                | num * 2 repeats the list     | num * 2 multiplies elements  |
+
+            2. Difference Between flatten() and ravel():-
+
+                | flatten()                        | ravel()                          |
+                |----------------------------------|----------------------------------|
+                | Always returns a copy            | Returns a view when possible     |
+                | Changes do not affect original   | Changes can affect original      |
+                | Uses more memory                 | Usually uses less memory         |
+
+        12. Common Errors:-
+
+            | Error                                     | Reason                              | Solution                        |
+            |-------------------------------------------|-------------------------------------|---------------------------------|
+            | ModuleNotFoundError                       | NumPy is not installed              | pip install numpy               |
+            | NameError: name 'np' is not defined       | NumPy is not imported as np         | import numpy as np              |
+            | ValueError: cannot reshape array          | Element count does not match        | Use a matching shape            |
+            | IndexError: index is out of bounds        | Index does not exist                | Use a valid index               |
+            | NameError: name 'astype' is not defined   | astype() is called without an array | Use arr.astype(int)             |
+
+        13. Important Points for Day 1:-
+
+            * NumPy is used for fast numeric calculations.
+            * np.array() creates an array.
+            * dtype, shape, size and ndim are properties, so no brackets are used.
+            * astype() changes the data type in a new array.
+            * flatten() gives a copy and ravel() gives a view when possible.
+
+        14. Quick Revision:-
+
+            | Topic           | Use                           |
+            |-----------------|-------------------------------|
+            | np.array()      | Create an array               |
+            | zeros(), ones() | Array of 0 or 1               |
+            | full()          | Array of a given value        |
+            | arange()        | Array of a range of values    |
+            | eye()           | Identity matrix               |
+            | astype()        | Change data type              |
+            | reshape()       | Change shape                  |
+            | flatten()       | 1-D copy                      |
+            | ravel()         | 1-D view when possible        |
+
+        15. Interview Questions:-
+
+            1. What is NumPy?
+                NumPy is a Python library for fast calculations on arrays.
+                Ex:- import numpy as np
+
+            2. Why is NumPy faster than a list?
+                It stores one data type in compact memory and runs loops in compiled code.
+                Ex:- arr * 2
+
+            3. What is the difference between size and shape?
+                size is the total elements and shape is the length of each dimension.
+                Ex:- For a 2 x 3 array, size is 6 and shape is (2, 3).
+
+            4. What is boolean masking?
+                It selects elements using a condition.
+                Ex:- arr[arr > 50]
+
+            5. What is the difference between flatten() and ravel()?
+                flatten() returns a copy and ravel() returns a view when possible.
+                Ex:- arr.flatten(), arr.ravel()
+
+        ⭐ Quick Revision
+
+            NumPy → Numerical Python
+            np.array() → Creates array
+            ndim → Number of dimensions
+            astype() → Changes data type
+            mean() → Average
+            arr[arr > 50] → Filtering
+            reshape() → Changes shape
+            flatten() → Copy
+            ravel() → View when possible
+
+------------------------------------------------------------
