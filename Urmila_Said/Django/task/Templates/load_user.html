@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
+      crossorigin="anonymous"
+    />
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+      integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+      crossorigin="anonymous"
+    ></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  </head>
+  <body>
+    <div class="container-fluid">
+      <div class="row">
+        <h2>User Details</h2>
+
+        <div class="col-6">
+          <div class="card w-75 p-2">
+            <div class="card-header" style="height: 300px">
+              <p><b>User Name : {{user.username}}</b></p>
+              <img src="{{image}}" alt="" class="card-img-top" height="200" />
+            </div>
+
+            <div class="card-body">
+              <dl>
+                <dt>Email</dt>
+                <dd>{{user.email}}</dd>
+                <dt>First Name</dt>
+                <dd>{{user.name.firstname}}</dd>
+                <dt>Last Name</dt>
+                <dd>{{user.name.lastname}}</dd>
+                <dt>Phone</dt>
+                <dd>{{user.phone}}</dd>
+              </dl>
+            </div>
+
+            <div class="card-footer">
+              <form method="post" action="">
+                {% csrf_token %}
+                <!--Cross Site Request Forgery  -->
+                <input type="hidden" name="useridcounter" value="{{user.id}}" />
+
+                <button
+                  value="Next"
+                  type="submit"
+                  name="btnNext"
+                  class="btn btn-danger btn-sm"
+                >
+                  <span class="bi bi-chevron-right"></span>Next User
+                </button>
+
+                <button
+                  value="Previous"
+                  type="submit"
+                  name="btnPrevious"
+                  class="btn btn-danger btn-sm"
+                >
+                  <span class="bi bi-chevron-right"></span>Previous User
+                </button>
+
+                <input
+                  type="checkbox"
+                  class="form-check-input"
+                  id="chkshowhide"
+                  onclick="toggleAll()"
+                />
+                <label for="chkshowhide" id="lblshowhide">
+                  Show Address Details</label
+                >
+              </form>
+            </div>
+
+            <div class="col-6">
+              <h2>Address Details</h2>
+              <div
+                class="card w-50 p-2"
+                id="AddressDetails-{{user.id}}"
+                style="display: none"
+              >
+                <div class="card-header" style="height: 100px">
+                  <p><b>City : {{user.address.city}}</b></p>
+                </div>
+                <div class="card-body">
+                  <dl>
+                    <dt>Street</dt>
+                    <dd>{{user.address.street}}</dd>
+                    <dt>Street Number</dt>
+                    <dd>{{user.address.number}}</dd>
+                    <dt>Zip Code</dt>
+                    <dd>{{user.address.zipcode}}</dd>
+                    <dt>Geo Location latitude</dt>
+                    <dd>{{user.address.geolocation.lat}}</dd>
+                    <dt>Geo Location Longitude</dt>
+                    <dd>{{user.address.geolocation.long}}</dd>
+                  </dl>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <script>
+        function toggleAll() {
+          $('div[id*="AddressDetails-"]').toggle();
+
+          if ($("#lblshowhide").text() == "Hide Address Data")
+            $("#lblshowhide").text("Show Adress Details");
+          else $("#lblshowhide").text("Hide Address Data");
+        }
+      </script>
+    </div>
+  </body>
+</html>

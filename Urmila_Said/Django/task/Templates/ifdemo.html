@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <div>
+        {% if data.is_user %}
+            <h1>welcome user! You are logged in</h1>
+        {% else %}
+           <h1>Welcome, please Log in</h1> 
+        {% endif %}
+    </div>
+    <div>
+        {% if data.age %}
+        <h1>Elligible for login</h1>
+        {% else %}
+        <h1> Not eligible for login</h1>
+        {% endif %}
+    </div>
+    <div>
+        {% if data.name == "Urmila" %}
+        <h1>{{data.name}} is the admin</h1>
+        {% else %}
+        <h1>{{data.name}} is not the admin</h1>
+        {% endif %}
+    </div>
+    <div>
+        {% if data.age >18 %}
+        <h1>Elligible for voting</h1>
+        {% else %}
+        <h1>Not Elligible for voting</h1>
+        {% endif %}
+    </div>
+     
+
+    
+</body>
+</html>
+

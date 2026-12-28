@@ -4,4 +4,6 @@ from . import views
 
 urlpatterns = [
     path('message/', views.display_message, name='display_message'),
+    
 ]
+
