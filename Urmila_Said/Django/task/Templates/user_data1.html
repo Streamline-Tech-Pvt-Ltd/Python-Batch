@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        body{
+            font-family:Arial, sans-serif;
+            background: linear-gradient(135deg,#af4ffe,#00f2fe);
+            padding: 40px;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 25px;
+        }
+        .card {
+            background: white;
+            width: 220px;
+            padding: 20px;
+            text-align: center;
+            border-radius: 15px;
+        }
+        img{
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        
+        {% for user in users %}
+
+        <div class="card">
+
+            <img src="{{user.image}}" alt="Profile">
+            <h3>{{user.name.firstname|title}} {{user.name.lastname|title}}</h3>
+            <p>User ID: {{user.id}}</p>
+            <p>Email: {{user.email}}</p>
+
+        </div>
+        {% endfor %}
+    </div>
+    
+
+        
+
+    
+
+
+
+
+
+
+
+
+</body>
+</html>

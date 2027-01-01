@@ -1,0 +1,19 @@
+<h1>Calculator</h1>
+<p>Aaj ki Date: {{ abhi }}</p>
+<a href="/">Home Pe Wapas Jao</a>
+<hr>
+<form>
+  <input type="number" name="a" placeholder="Pehla number">
+  <select name="op">
+    <option value="+">+</option>
+    <option value="-">-</option>
+    <option value="*">x</option>
+    <option value="/">÷</option>
+  </select>
+  <input type="number" name="b" placeholder="Dusra number">
+  <button>Calculate</button>
+</form>
+
+{% if result is not None %}
+  <h3>Answer: {{ result }}</h3>
+{% endif %}

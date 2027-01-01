@@ -1,0 +1,522 @@
+1. Numpy Library
+
+# What is NumPy?
+NumPy stands for Numerical Python.
+NumPy is a Python library that helps us perform mathematical operations on arrays faster and more efficiently than normal Python lists.
+It provides a powerful data structure called an Array.
+
+
+We can use NumPy for:
+- Mathematical calculations.
+- Addition, subtraction, multiplication and division.
+- Working with large amounts of numerical data.
+- Statistical calculations.
+- Data analysis.
+- Machine Learning.
+- Artificial Intelligence.
+- Image processing.
+- Scientific calculations.
+
+
+2.Installation of NumPy
+Before using NumPy, we need to install it.
+- pip install numpy
+
+Import NumPy 
+- import numpy as np
+
+Explanation:
+- import – Used to import a library.
+- numpy – Name of the library.
+- as – Used to provide an alternative name.
+- np – Short name of NumPy.
+
+--------------------------------------------------------------------------------------------------------------
+
+# Why do we use NumPy?
+Suppose we have 5 numbers and we want to multiply every number by 2.
+
+Without NumPy (Normal Python):
+num = [10, 20, 30, 40, 50]
+num2 = []
+for i in num:
+    num2.append(i * 2)
+print(num2)
+Output: [20, 40, 60, 80, 100]
+
+
+With NumPy:
+import numpy as np
+num = np.array([10, 20, 30, 40, 50])
+result = num * 2
+print(result)
+Output: [20, 40, 60, 80, 100]
+
+
+# Advantages of NumPy
+1. Fast mathematical operations.
+2. Less memory consumption for many numerical workloads.
+3. Supports multidimensional arrays.
+4. Easy mathematical calculations.
+5. Supports broadcasting.
+6. Supports vectorization.
+7. Provides statistical functions.
+8. Useful in Data Science and Machine Learning.
+
+-------------------------------------------------------------------------------------------------------------
+
+# NUMPY ARRAYS
+
+What is an Array?
+An array is a collection of elements stored in a single variable.
+
+Example: 
+import numpy as np
+arr = np.array([10, 20, 30, 40, 50])
+print(arr)
+
+O/P :[10 20 30 40 50]
+
+# Difference between Python List vs NumPy Array
+
+| Python List                                   |            NumPy Array                          |
+|-----------------------------------------------|-------------------------------------------------|
+| Built-in Python data structure                | Provided by NumPy                               |
+| Can store different data types                | Usually stores elements of one common data type |
+| Mathematical operations often require loops   | Supports vectorized operations                  |
+| Generally uses more memory for numerical data | Generally more memory-efficient                 |
+| Used for general-purpose data storage         | Used for numerical calculations                 |
+
+Remember: List multiplication repeats the list, whereas NumPy array multiplication multiplies each element.
+
+------------------------------------------------------------------------------------------------------------------
+
+# Types of NumPy Arrays
+  NumPy supports multidimensional arrays.
+  There are three commonly used dimensional types.
+
+1. One-Dimensional Array (1D)
+A 1D array contains elements arranged in a single dimension.
+
+Example:
+arr1 = np.array([10, 20, 30, 40, 50])
+print(arr1)
+
+
+2. Two-Dimensional Array (2D)
+A 2D array contains rows and columns.
+
+Example:
+arr2 = np.array([
+    [10, 20, 30],
+    [40, 50, 60]
+])
+print(arr2)
+
+
+3. Three-Dimensional Array (3D)
+A 3D array contains multiple 2D arrays.
+
+Example:
+arr3 = np.array([[[10, 20, 30],[40, 50, 60]],
+            [[70, 80, 90],[100, 110, 120]]])
+print(arr3)
+
+# Difference Between 1D, 2D and 3D
+| Type | Structure          | Example            |
+|------|--------------------|--------------------|
+| 1D   | Single dimension   | `[10,20,30]`       |
+| 2D   | Rows and columns   | `[[1,2],[3,4]]`    |
+| 3D   | Multiple 2D arrays | `[[[1,2],[3,4]]]`  |
+
+
+--------------------------------------------------------------------------------------------------------------
+
+# ARRAY CREATION FUNCTIONS
+  NumPy provides built-in functions to create arrays easily.
+
+1. zeros()
+Creates an array filled with zeros.
+
+Example:
+arr = np.zeros((3, 4))
+print(arr)
+
+O/P: [[0. 0. 0. 0.]
+      [0. 0. 0. 0.]
+      [0. 0. 0. 0.]]
+
+2. ones()
+Creates an array filled with ones.
+
+Example:
+arr = np.ones((2, 3))
+print(arr)
+
+O/P: [[1. 1. 1.]
+      [1. 1. 1.]]
+
+3. full()
+Creates an array filled with a specific value.
+
+Example:
+arr = np.full((3, 4), 5)
+print(arr)
+
+O/P: [[5 5 5 5]
+      [5 5 5 5]
+      [5 5 5 5]]
+
+4. arange()
+Creates an array containing a sequence of numbers.
+
+Example:
+arr = np.arange(1, 11, 2)
+print(arr)
+
+O/P: [1 3 5 7 9]
+
+5. eye()
+Creates an identity matrix.
+- 1 on the diagonal.
+- 0 everywhere else.
+
+Example:
+arr = np.eye(3)
+print(arr)
+
+O/P: [[1. 0. 0.]
+      [0. 1. 0.]
+      [0. 0. 1.]]
+
+--------------------------------------------------------------------------------------------------------------
+
+# ARRAY PROPERTIES
+  Array properties provide information about an array.
+
+1. dtype
+Returns the data type of array elements.
+EX:arr = np.array([
+    [10, 20, 30],
+    [40, 50, 60]
+]) 
+print(arr.dtype)
+O/P: int64
+
+2. shape
+Returns the dimensions of an array.
+EX:arr = np.array([
+    [10, 20, 30],
+    [40, 50, 60]
+])
+ print(arr.shape)
+O/P: (2, 3)
+
+3. size
+Returns the total number of elements.
+EX: arr = np.array([
+    [10, 20, 30],
+    [40, 50, 60]
+])
+print(arr.size)
+O/P: 6
+
+4. ndim
+Returns the number of dimensions.
+EX: arr = np.array([
+    [10, 20, 30],
+    [40, 50, 60]
+])
+print(arr.ndim)
+O/P: 2
+
+
+# DATA TYPE CONVERSION
+
+5. astype()
+astype() is used to convert an array from one data type to another.
+EX: 
+arr = np.array([10, 20, 30, 40])
+new_arr = arr.astype(float)
+print(new_arr)
+print(new_arr.dtype)
+O/P: [10. 20. 30. 40.]
+float64
+
+-------------------------------------------------------------------------------------------------------------------
+
+# INDEXING AND SLICING
+
+Indexing
+Indexing means accessing a specific element from an array.
+
+EX: arr = np.array([10, 20, 30, 40, 50])
+print(arr[0])
+print(arr[2])
+print(arr[-1])
+O/P: 10
+30
+50
+
+
+Slicing
+Slicing means extracting a portion of an array.
+
+EX: arr = np.array([10, 20, 30, 40, 50, 60])
+print(arr[1:4])
+O/P: [20 30 40]
+
+
+# Fancy Indexing
+Fancy indexing means accessing multiple specific positions using a list of indexes.
+
+Example:
+arr = np.array([10, 20, 30, 40, 50, 60])
+result = arr[[0, 2, 4]]
+print(result)
+O/P: [10 30 50]
+
+
+# Boolean Indexing / Masking
+Boolean indexing is used to filter array elements based on conditions.
+
+Example:
+arr = np.array([10, 20, 30, 40, 50, 60])
+result = arr[arr > 30]
+print(result)
+
+O/P: [40 50 60]
+
+-------------------------------------------------------------------------------------------------------------------
+
+# Aggregate Functions
+Aggregate functions perform calculations on array elements.
+
+EX: arr = np.array([10, 20, 30, 40, 50, 60])
+
+1. sum()
+Calculates the total of all elements.
+print(np.sum(arr))
+
+2. mean()
+Calculates the average.
+print(np.mean(arr))
+
+3. median()
+Returns the middle value after sorting.
+print(np.median(arr))
+
+4. min()
+Returns the smallest value.
+print(np.min(arr))
+
+5. max()
+Returns the largest value.
+print(np.max(arr))
+
+6. std()
+Calculates Standard Deviation.
+It tells us how much values are spread around the average.
+print(np.std(arr))
+
+7. var()
+Calculates Variance.
+print(np.var(arr))
+
+-------------------------------------------------------------------------------------------------------------------
+
+# RESHAPING AND FLATTENING
+
+Reshape()
+Reshape means changing the shape of an array without changing its elements.
+
+EX: arr = np.array([10, 20, 30, 40, 50, 60])
+result = arr.reshape(2, 3)
+print(result)
+
+O/P: [[10 20 30]
+ [40 50 60]]
+
+Flattening
+Flattening means converting a multidimensional array into a one-dimensional array.
+
+EX: arr = np.array([
+    [10, 20, 30],
+    [40, 50, 60]
+])
+result = arr.flatten()
+print(result)
+
+O/P: [10 20 30 40 50 60]
+
+--------------------------------------------------------------------------------------------------------------------
+
+# BROADCASTING AND VECTORIZATION
+
+Broadcasting
+NumPy automatically adjusts the smaller array logically to work with the larger array.
+
+EX: arr = np.array([
+    [1, 2, 3],
+    [4, 5, 6]
+])
+result = arr + 5
+print(result)
+
+O/P : [[ 6  7  8]
+      [ 9 10 11]]
+
+Vectorization
+Vectorization means performing operations on entire arrays without writing explicit Python loops.
+
+EX: arr = np.array([1, 2, 3, 4, 5])
+result = arr * 2
+print(result)
+
+O/P: [ 2  4  6  8 10]
+
+---------------------------------------------------------------------------------------------------------------------
+
+# ARRAY MANIPULATION
+
+1. insert()
+Used to insert elements at a specific position.
+EX: arr = np.array([10, 20, 30, 40])
+result = np.insert(arr, 2, 100)
+print(result)
+O/P: [ 10  20 100  30  40]
+
+Insert with Axis
+arr = np.array([
+    [1, 2, 3],
+    [4, 5, 6]
+])
+result = np.insert(arr, 1, [10, 20, 30], axis=0)
+print(result).
+O/P: [[ 1  2  3]
+ [10 20 30]
+ [ 4  5  6]]
+
+
+2. append()
+Used to add elements at the end of an array.
+EX: arr = np.array([10, 20, 30])
+result = np.append(arr, [40, 50])
+print(result)
+O/P: [10 20 30 40 50]
+
+3. concatenate()
+Used to join two or more arrays.
+EX: arr1 = np.array([10, 20, 30])
+arr2 = np.array([40, 50, 60])
+result = np.concatenate((arr1, arr2))
+print(result)
+O/P: [10 20 30 40 50 60]
+
+4. delete()
+Used to delete elements, rows or columns.
+EX: arr = np.array([10, 20, 30, 40, 50])
+result = np.delete(arr, 2)
+print(result)
+O/P: [10 20 40 50]
+
+----------------------------------------------------------------------------------------------------------------------
+
+# STACKING AND SPLITTING
+
+STACKING
+Stacking means combining multiple arrays into one array.
+
+1. vstack()
+Vertical stacking combines arrays one below another.
+Example:
+arr1 = np.array([[10, 20, 30]])
+arr2 = np.array([[40, 50, 60]])
+result = np.vstack((arr1, arr2))
+print(result)
+O/P: [[10 20 30]
+ [40 50 60]]
+
+
+2. hstack()
+Horizontal stacking combines arrays side by side.
+EX: arr1 = np.array([[10, 20, 30]])
+arr2 = np.array([[40, 50, 60]])
+result = np.hstack((arr1, arr2))
+print(result)
+O/P: [[10 20 30 40 50 60]]
+
+Splitting
+Splitting means dividing an array into smaller arrays.
+
+1. split()
+Divides an array into equal parts.
+EX: arr = np.array([10, 20, 30, 40, 50, 60])
+result = np.split(arr, 3)
+print(result)
+O/P: [array([10, 20]),
+ array([30, 40]),
+ array([50, 60])]
+
+2. vsplit()
+Vertical splitting divides rows.
+EX: arr = np.array([
+    [10, 20],
+    [30, 40],
+    [50, 60],
+    [70, 80]
+])
+result = np.vsplit(arr, 2)
+print(result)
+O/P: [array([[10, 20],
+       [30, 40]]),
+
+ array([[50, 60],
+       [70, 80]])]
+
+
+3. hsplit()
+Horizontal splitting divides columns.
+EX: arr = np.array([
+    [10, 20, 30, 40],
+    [50, 60, 70, 80]
+])
+result = np.hsplit(arr, 2)
+print(result)
+O/P: [array([[10, 20],
+       [50, 60]]),
+ array([[30, 40],
+       [70, 80]])]
+
+-------------------------------------------------------------------------------------------------------------
+
+# HANDLING MISSING VALUES
+
+Real-world datasets sometimes contain missing values.
+NumPy uses np.nan to represent missing numerical values.
+
+NaN = Not a Number.
+
+Example: salary = np.array([10000,np.nan,40000,np.nan,50000,60000])
+print(salary)
+O/P: [10000.    nan 40000.    nan 50000. 60000.]
+
+1. isnan()
+Checks which elements are NaN.
+
+print(np.isnan(salary))
+O/P: [False True False True False False]
+
+2. isinf()
+Checks infinite values.
+EX:
+salary = np.array([
+    10000,
+    np.inf,
+    40000,
+    np.inf,
+    50000
+])
+print(np.isinf(salary))
+O/P: [False True False True False]
+
